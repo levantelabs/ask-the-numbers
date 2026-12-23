@@ -65,7 +65,9 @@ def headline(table: dict, other: dict) -> str:
         verdicts = [v for v, was in list(zip(table["rows"][0], other["rows"][0]))[1:] if isinstance(v, str) and v != was]
         if verdicts:
             return verdicts[0]
-    figures = [show(c, v) for c, v in row if isinstance(v, (int, float))]
+    was = dict(zip(other["columns"], other["rows"][0])) if other["rows"] else {}
+    numbers = [(c, v) for c, v in row if isinstance(v, (int, float))]
+    figures = [show(c, v) for c, v in [n for n in numbers if was.get(n[0]) != n[1]] or numbers]
     names = [show(c, v) for c, v in row if isinstance(v, str)]
     return " ".join(names[:1] + figures[-1:])
 
