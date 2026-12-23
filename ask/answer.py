@@ -78,7 +78,8 @@ def fill(sentence: str, table: dict) -> str:
         if m[1] not in table["columns"] or not 0 <= row < len(table["rows"]):
             raise BadQuery(f"The sentence asks for {m[0]}, and the result does not have it.")
         return show(m[1], table["rows"][row][table["columns"].index(m[1])])
-    return BLANK.sub(value, sentence)
+    unit = re.compile(r"(_eur(?:@\d+)?\})\s*(?:euros?|EUR|€)(?!\w)|(_pct(?:@\d+)?\})\s*(?:%|per ?cent(?!\w))")  # show() adds the unit
+    return BLANK.sub(value, unit.sub(lambda m: m[1] or m[2], sentence))
 
 
 def carry_out(plan: Plan, question: str, on=None) -> dict:

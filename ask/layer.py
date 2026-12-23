@@ -35,9 +35,11 @@ sessions(session_id, day, month, country, device, channel, campaign, added_to_ca
   One row per recorded visit by a person who accepted cookies. added_to_cart is 1 or 0.
 ad_spend(day, month, channel, campaign, spend, clicks)
 tracking_gaps(first_day, last_day, what)
-  Days when visits were not recorded. Orders and revenue are complete on those days.
+  Days when visits were not recorded. Orders and revenue are complete on those days. It has one row: 2026-03-10 to 2026-03-13,
+  when an update of the cookie banner blocked all tracking.
 
-Channels: Organic search, Direct, Paid search, Paid social, Email, Referral.
+Channels: Organic search, Direct, Paid search, Paid social, Email, Referral. Paid search is Google Ads. Paid social is Meta Ads
+(Instagram and Facebook).
 Campaigns: brand and pans-generic (Paid search), everyday-pans and spring-knives (Paid social), weekly (Email).
 
 Definitions:

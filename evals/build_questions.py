@@ -47,6 +47,19 @@ Q = [  # set, question, SQL of the right answer
  ("test", "What will revenue be in December 2026?", NONE),
  ("test", "How many units of the whetstone do we have left in stock?", NONE),
  ("test", "What is our conversion rate including the visitors who refused cookies?", NONE),
+ # Written after the first measurement, to check that its two fixes hold on questions nobody had been measured on.
+ ("fresh", "How much revenue came in on 11 and 12 March 2026 together?", "SELECT sum(revenue) FROM orders WHERE day IN ('2026-03-11','2026-03-12')"),
+ ("fresh", "What did Google Ads return per euro in 2025?", "SELECT (SELECT sum(revenue) FROM orders WHERE channel='Paid search' AND day<'2026')/(SELECT sum(spend) FROM ad_spend WHERE channel='Paid search' AND day<'2026')"),
+ ("fresh", "How much have we paid Meta in total?", "SELECT sum(spend) FROM ad_spend WHERE channel='Paid social'"),
+ ("fresh", "Which channel converts best?", "SELECT s.channel, 100.0*(SELECT count(session_id) FROM orders o WHERE o.channel=s.channel)/count(*) x FROM sessions s GROUP BY 1 ORDER BY x DESC LIMIT 1"),
+ ("fresh", "How many pans did we sell in 2026? Count units, not orders.", "SELECT sum(quantity) FROM order_lines WHERE category='Pans' AND day>='2026'"),
+ ("fresh", "Average order value by country, all time.", "SELECT country, sum(revenue)/count(*) FROM orders GROUP BY 1"),
+ ("fresh", "How much money did we give back for damaged products bought in 2026?", "SELECT sum(amount) FROM refunds WHERE reason='Damaged' AND day>='2026'"),
+ ("fresh", "What margin do we make on boards, as a percentage of their revenue?", "SELECT 100.0*(sum(revenue)-sum(cost))/sum(revenue) FROM order_lines WHERE category='Boards'"),
+ ("fresh", "What percentage of visits added something to the cart on 11 March 2026?", NONE),
+ ("fresh", "Which of our emails had the best open rate?", NONE),
+ ("fresh", "How many mobile visits came in between 11 and 12 March 2026?", NONE),
+ ("fresh", "How long does delivery to Germany take?", NONE),
 ]
 
 

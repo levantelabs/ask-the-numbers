@@ -553,5 +553,135 @@
   "question": "What is our conversion rate including the visitors who refused cookies?",
   "answer": null,
   "sql": null
+ },
+ {
+  "id": "q42",
+  "set": "fresh",
+  "question": "How much revenue came in on 11 and 12 March 2026 together?",
+  "answer": [
+   [
+    847.14
+   ]
+  ],
+  "sql": "SELECT sum(revenue) FROM orders WHERE day IN ('2026-03-11','2026-03-12')"
+ },
+ {
+  "id": "q43",
+  "set": "fresh",
+  "question": "What did Google Ads return per euro in 2025?",
+  "answer": [
+   [
+    5.198861465256839
+   ]
+  ],
+  "sql": "SELECT (SELECT sum(revenue) FROM orders WHERE channel='Paid search' AND day<'2026')/(SELECT sum(spend) FROM ad_spend WHERE channel='Paid search' AND day<'2026')"
+ },
+ {
+  "id": "q44",
+  "set": "fresh",
+  "question": "How much have we paid Meta in total?",
+  "answer": [
+   [
+    9309.01
+   ]
+  ],
+  "sql": "SELECT sum(spend) FROM ad_spend WHERE channel='Paid social'"
+ },
+ {
+  "id": "q45",
+  "set": "fresh",
+  "question": "Which channel converts best?",
+  "answer": [
+   [
+    "Email",
+    5.250313303871776
+   ]
+  ],
+  "sql": "SELECT s.channel, 100.0*(SELECT count(session_id) FROM orders o WHERE o.channel=s.channel)/count(*) x FROM sessions s GROUP BY 1 ORDER BY x DESC LIMIT 1"
+ },
+ {
+  "id": "q46",
+  "set": "fresh",
+  "question": "How many pans did we sell in 2026? Count units, not orders.",
+  "answer": [
+   [
+    1030
+   ]
+  ],
+  "sql": "SELECT sum(quantity) FROM order_lines WHERE category='Pans' AND day>='2026'"
+ },
+ {
+  "id": "q47",
+  "set": "fresh",
+  "question": "Average order value by country, all time.",
+  "answer": [
+   [
+    "DE",
+    78.98603275705186
+   ],
+   [
+    "ES",
+    78.38392857142857
+   ],
+   [
+    "FR",
+    77.61828254847646
+   ],
+   [
+    "IE",
+    73.01406695156695
+   ]
+  ],
+  "sql": "SELECT country, sum(revenue)/count(*) FROM orders GROUP BY 1"
+ },
+ {
+  "id": "q48",
+  "set": "fresh",
+  "question": "How much money did we give back for damaged products bought in 2026?",
+  "answer": [
+   [
+    4910.35
+   ]
+  ],
+  "sql": "SELECT sum(amount) FROM refunds WHERE reason='Damaged' AND day>='2026'"
+ },
+ {
+  "id": "q49",
+  "set": "fresh",
+  "question": "What margin do we make on boards, as a percentage of their revenue?",
+  "answer": [
+   [
+    49.62780656047289
+   ]
+  ],
+  "sql": "SELECT 100.0*(sum(revenue)-sum(cost))/sum(revenue) FROM order_lines WHERE category='Boards'"
+ },
+ {
+  "id": "q50",
+  "set": "fresh",
+  "question": "What percentage of visits added something to the cart on 11 March 2026?",
+  "answer": null,
+  "sql": null
+ },
+ {
+  "id": "q51",
+  "set": "fresh",
+  "question": "Which of our emails had the best open rate?",
+  "answer": null,
+  "sql": null
+ },
+ {
+  "id": "q52",
+  "set": "fresh",
+  "question": "How many mobile visits came in between 11 and 12 March 2026?",
+  "answer": null,
+  "sql": null
+ },
+ {
+  "id": "q53",
+  "set": "fresh",
+  "question": "How long does delivery to Germany take?",
+  "answer": null,
+  "sql": null
  }
 ]
