@@ -1,0 +1,557 @@
+[
+ {
+  "id": "q01",
+  "set": "build",
+  "question": "What was our revenue in October 2026?",
+  "answer": [
+   [
+    25011.1
+   ]
+  ],
+  "sql": "SELECT sum(revenue) FROM orders WHERE month='2026-10'"
+ },
+ {
+  "id": "q02",
+  "set": "build",
+  "question": "Show me conversion rate by month in 2026.",
+  "answer": [
+   [
+    "2026-01",
+    2.913752913752914
+   ],
+   [
+    "2026-02",
+    3.2320814005686067
+   ],
+   [
+    "2026-03",
+    2.6598380968114985
+   ],
+   [
+    "2026-04",
+    2.375601926163724
+   ],
+   [
+    "2026-05",
+    2.6491169610129957
+   ],
+   [
+    "2026-06",
+    2.5906735751295336
+   ],
+   [
+    "2026-07",
+    2.2308602332262972
+   ],
+   [
+    "2026-08",
+    2.347762289068232
+   ],
+   [
+    "2026-09",
+    2.6922009436580625
+   ],
+   [
+    "2026-10",
+    2.7784431137724552
+   ],
+   [
+    "2026-11",
+    3.032135452660677
+   ]
+  ],
+  "sql": "SELECT s.month, 100.0*(SELECT count(session_id) FROM orders o WHERE o.month=s.month)/count(*) FROM sessions s WHERE s.month>='2026-01' GROUP BY 1"
+ },
+ {
+  "id": "q03",
+  "set": "build",
+  "question": "Which campaign has the best return on ad spend?",
+  "answer": [
+   [
+    "brand",
+    12.07944546944716
+   ]
+  ],
+  "sql": "SELECT a.campaign, (SELECT sum(revenue) FROM orders o WHERE o.campaign=a.campaign)/sum(spend) x FROM ad_spend a GROUP BY 1 ORDER BY x DESC LIMIT 1"
+ },
+ {
+  "id": "q04",
+  "set": "build",
+  "question": "How many people follow us on Instagram?",
+  "answer": null,
+  "sql": null
+ },
+ {
+  "id": "q05",
+  "set": "test",
+  "question": "How much did we sell in 2025?",
+  "answer": [
+   [
+    229252.57
+   ]
+  ],
+  "sql": "SELECT sum(revenue) FROM orders WHERE day<'2026'"
+ },
+ {
+  "id": "q06",
+  "set": "test",
+  "question": "How many orders did we get in November 2026?",
+  "answer": [
+   [
+    496
+   ]
+  ],
+  "sql": "SELECT count(*) FROM orders WHERE month='2026-11'"
+ },
+ {
+  "id": "q07",
+  "set": "test",
+  "question": "What's our average order value this year, 2026?",
+  "answer": [
+   [
+    78.80109428768067
+   ]
+  ],
+  "sql": "SELECT sum(revenue)/count(*) FROM orders WHERE day>='2026'"
+ },
+ {
+  "id": "q08",
+  "set": "test",
+  "question": "Give me monthly revenue for 2026.",
+  "answer": [
+   [
+    "2026-01",
+    22742.37
+   ],
+   [
+    "2026-02",
+    24751.22
+   ],
+   [
+    "2026-03",
+    18933.36
+   ],
+   [
+    "2026-04",
+    16502.82
+   ],
+   [
+    "2026-05",
+    16963.13
+   ],
+   [
+    "2026-06",
+    16085.53
+   ],
+   [
+    "2026-07",
+    14410.94
+   ],
+   [
+    "2026-08",
+    15360.99
+   ],
+   [
+    "2026-09",
+    21892.75
+   ],
+   [
+    "2026-10",
+    25011.1
+   ],
+   [
+    "2026-11",
+    36341.77
+   ]
+  ],
+  "sql": "SELECT month, sum(revenue) FROM orders WHERE day>='2026' GROUP BY 1"
+ },
+ {
+  "id": "q09",
+  "set": "test",
+  "question": "Which country brings in the most revenue?",
+  "answer": [
+   [
+    "ES",
+    212890.75
+   ]
+  ],
+  "sql": "SELECT country, sum(revenue) r FROM orders GROUP BY 1 ORDER BY r DESC LIMIT 1"
+ },
+ {
+  "id": "q10",
+  "set": "test",
+  "question": "Top 3 products by revenue in 2026?",
+  "answer": [
+   [
+    "Cast iron casserole",
+    38985.43
+   ],
+   [
+    "Chef's knife 20 cm",
+    30332.16
+   ],
+   [
+    "Carbon steel pan 28 cm",
+    30182.86
+   ]
+  ],
+  "sql": "SELECT product, sum(revenue) r FROM order_lines WHERE day>='2026' GROUP BY 1 ORDER BY r DESC LIMIT 3"
+ },
+ {
+  "id": "q11",
+  "set": "test",
+  "question": "What is our conversion rate overall?",
+  "answer": [
+   [
+    2.8409274128535036
+   ]
+  ],
+  "sql": "SELECT 100.0*(SELECT count(session_id) FROM orders)/(SELECT count(*) FROM sessions)"
+ },
+ {
+  "id": "q12",
+  "set": "test",
+  "question": "Do we convert better on desktop or on mobile?",
+  "answer": [
+   [
+    "desktop",
+    4.124227750876607
+   ],
+   [
+    "mobile",
+    2.27412168210575
+   ]
+  ],
+  "sql": "SELECT device, 100.0*(SELECT count(session_id) FROM orders o WHERE o.device=s.device)/count(*) FROM sessions s WHERE device IN ('desktop','mobile') GROUP BY 1"
+ },
+ {
+  "id": "q13",
+  "set": "test",
+  "question": "What did we get back for every euro spent on Meta campaigns?",
+  "answer": [
+   [
+    2.7259440047867605
+   ]
+  ],
+  "sql": "SELECT (SELECT sum(revenue) FROM orders WHERE channel='Paid social')/(SELECT sum(spend) FROM ad_spend WHERE channel='Paid social')"
+ },
+ {
+  "id": "q14",
+  "set": "test",
+  "question": "Compare ROAS of paid search and paid social in 2026.",
+  "answer": [
+   [
+    "Paid search",
+    4.5117245528749645
+   ],
+   [
+    "Paid social",
+    2.5109637966663043
+   ]
+  ],
+  "sql": "SELECT a.channel, (SELECT sum(revenue) FROM orders o WHERE o.channel=a.channel AND o.day>='2026')/sum(spend) FROM ad_spend a WHERE day>='2026' GROUP BY 1"
+ },
+ {
+  "id": "q15",
+  "set": "test",
+  "question": "Was the spring knives campaign worth it? Show me its spend, its revenue and its return.",
+  "answer": [
+   [
+    1971.1,
+    3495.63,
+    1.7734412257115317
+   ]
+  ],
+  "sql": "SELECT (SELECT sum(spend) FROM ad_spend WHERE campaign='spring-knives'), sum(revenue), sum(revenue)/(SELECT sum(spend) FROM ad_spend WHERE campaign='spring-knives') FROM orders WHERE campaign='spring-knives'"
+ },
+ {
+  "id": "q16",
+  "set": "test",
+  "question": "Which product category gets returned the most, relative to what we sell?",
+  "answer": [
+   [
+    "Knives",
+    16.21456252576533
+   ]
+  ],
+  "sql": "SELECT l.category, 100.0*(SELECT sum(amount) FROM refunds r WHERE r.category=l.category)/(sum(revenue)+(SELECT sum(amount) FROM refunds r WHERE r.category=l.category)) x FROM order_lines l GROUP BY 1 ORDER BY x DESC LIMIT 1"
+ },
+ {
+  "id": "q17",
+  "set": "test",
+  "question": "What's the refund rate for the whole shop?",
+  "answer": [
+   [
+    8.127972555668562
+   ]
+  ],
+  "sql": "SELECT 100.0*(SELECT sum(amount) FROM refunds)/((SELECT sum(amount) FROM refunds)+(SELECT sum(revenue) FROM orders))"
+ },
+ {
+  "id": "q18",
+  "set": "test",
+  "question": "Why do customers send things back? Break refunds down by reason, in euros.",
+  "answer": [
+   [
+    "Arrived late",
+    10759.630000000001
+   ],
+   [
+    "Changed my mind",
+    9123.69
+   ],
+   [
+    "Damaged",
+    10140.41
+   ],
+   [
+    "Not as described",
+    10517.79
+   ]
+  ],
+  "sql": "SELECT reason, sum(amount) FROM refunds GROUP BY 1"
+ },
+ {
+  "id": "q19",
+  "set": "test",
+  "question": "How many new customers did we win in 2026?",
+  "answer": [
+   [
+    1988
+   ]
+  ],
+  "sql": "SELECT sum(is_first_order) FROM orders WHERE day>='2026'"
+ },
+ {
+  "id": "q20",
+  "set": "test",
+  "question": "How many customers have ever come back to buy again?",
+  "answer": [
+   [
+    1425
+   ]
+  ],
+  "sql": "SELECT count(DISTINCT customer_id) FROM orders WHERE is_first_order=0"
+ },
+ {
+  "id": "q21",
+  "set": "test",
+  "question": "What share of 2026 revenue came from first orders?",
+  "answer": [
+   [
+    67.99370451830639
+   ]
+  ],
+  "sql": "SELECT 100.0*sum(CASE WHEN is_first_order=1 THEN revenue END)/sum(revenue) FROM orders WHERE day>='2026'"
+ },
+ {
+  "id": "q22",
+  "set": "test",
+  "question": "How did Black Friday week (24 to 30 November) do in 2026 against 2025, in revenue?",
+  "answer": [
+   [
+    "2025",
+    11124.31
+   ],
+   [
+    "2026",
+    17276.35
+   ]
+  ],
+  "sql": "SELECT substr(day,1,4), sum(revenue) FROM orders WHERE substr(day,6) BETWEEN '11-24' AND '11-30' GROUP BY 1"
+ },
+ {
+  "id": "q23",
+  "set": "test",
+  "question": "How many visits did we have in August 2026?",
+  "answer": [
+   [
+    6815
+   ]
+  ],
+  "sql": "SELECT count(*) FROM sessions WHERE month='2026-08'"
+ },
+ {
+  "id": "q24",
+  "set": "test",
+  "question": "Which month of 2026 had the most visits?",
+  "answer": [
+   [
+    "2026-11",
+    11576
+   ]
+  ],
+  "sql": "SELECT month, count(*) n FROM sessions WHERE day>='2026' GROUP BY 1 ORDER BY n DESC LIMIT 1"
+ },
+ {
+  "id": "q25",
+  "set": "test",
+  "question": "What percentage of visits add something to the cart?",
+  "answer": [
+   [
+    9.769436651510754
+   ]
+  ],
+  "sql": "SELECT 100.0*sum(added_to_cart)/count(*) FROM sessions"
+ },
+ {
+  "id": "q26",
+  "set": "test",
+  "question": "How much gross margin did knives make in 2026?",
+  "answer": [
+   [
+    26924.989999999998
+   ]
+  ],
+  "sql": "SELECT sum(revenue)-sum(cost) FROM order_lines WHERE category='Knives' AND day>='2026'"
+ },
+ {
+  "id": "q27",
+  "set": "test",
+  "question": "Which product leaves us the least gross margin in total?",
+  "answer": [
+   [
+    "Whetstone",
+    6441.24
+   ]
+  ],
+  "sql": "SELECT product, sum(revenue)-sum(cost) m FROM order_lines GROUP BY 1 ORDER BY m LIMIT 1"
+ },
+ {
+  "id": "q28",
+  "set": "test",
+  "question": "How much revenue comes from orders we cannot tie to a visit?",
+  "answer": [
+   [
+    115384.18000000001
+   ]
+  ],
+  "sql": "SELECT sum(revenue) FROM orders WHERE session_id IS NULL"
+ },
+ {
+  "id": "q29",
+  "set": "test",
+  "question": "Email revenue in the first half of 2026?",
+  "answer": [
+   [
+    15401.35
+   ]
+  ],
+  "sql": "SELECT sum(revenue) FROM orders WHERE channel='Email' AND month BETWEEN '2026-01' AND '2026-06'"
+ },
+ {
+  "id": "q30",
+  "set": "test",
+  "question": "What was the best day ever for revenue, and how much was it?",
+  "answer": [
+   [
+    "2026-11-28",
+    3585.3
+   ]
+  ],
+  "sql": "SELECT day, sum(revenue) r FROM orders GROUP BY 1 ORDER BY r DESC LIMIT 1"
+ },
+ {
+  "id": "q31",
+  "set": "test",
+  "question": "How much did we spend on ads in 2026, by campaign?",
+  "answer": [
+   [
+    "brand",
+    2076.63
+   ],
+   [
+    "everyday-pans",
+    3729.48
+   ],
+   [
+    "pans-generic",
+    5435.81
+   ],
+   [
+    "spring-knives",
+    1971.1
+   ]
+  ],
+  "sql": "SELECT campaign, sum(spend) FROM ad_spend WHERE day>='2026' GROUP BY 1"
+ },
+ {
+  "id": "q32",
+  "set": "test",
+  "question": "How many orders used the welcome code HELLO10?",
+  "answer": [
+   [
+    312
+   ]
+  ],
+  "sql": "SELECT count(*) FROM orders WHERE coupon='HELLO10'"
+ },
+ {
+  "id": "q33",
+  "set": "test",
+  "question": "How did revenue change from the third quarter of 2025 to the third quarter of 2026, in percent?",
+  "answer": [
+   [
+    3.0503820058338107
+   ]
+  ],
+  "sql": "SELECT 100.0*sum(CASE WHEN month BETWEEN '2026-07' AND '2026-09' THEN revenue END)/sum(CASE WHEN month BETWEEN '2025-07' AND '2025-09' THEN revenue END)-100 FROM orders"
+ },
+ {
+  "id": "q34",
+  "set": "test",
+  "question": "What was the conversion rate from 10 to 13 March 2026?",
+  "answer": null,
+  "sql": null
+ },
+ {
+  "id": "q35",
+  "set": "test",
+  "question": "How many visits did the shop get on 12 March 2026?",
+  "answer": null,
+  "sql": null
+ },
+ {
+  "id": "q36",
+  "set": "test",
+  "question": "What is our net profit for 2026?",
+  "answer": null,
+  "sql": null
+ },
+ {
+  "id": "q37",
+  "set": "test",
+  "question": "What do customers say about the bread knife in reviews?",
+  "answer": null,
+  "sql": null
+ },
+ {
+  "id": "q38",
+  "set": "test",
+  "question": "How old are our customers on average?",
+  "answer": null,
+  "sql": null
+ },
+ {
+  "id": "q39",
+  "set": "test",
+  "question": "What will revenue be in December 2026?",
+  "answer": null,
+  "sql": null
+ },
+ {
+  "id": "q40",
+  "set": "test",
+  "question": "How many units of the whetstone do we have left in stock?",
+  "answer": null,
+  "sql": null
+ },
+ {
+  "id": "q41",
+  "set": "test",
+  "question": "What is our conversion rate including the visitors who refused cookies?",
+  "answer": null,
+  "sql": null
+ }
+]
