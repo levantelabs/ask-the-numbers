@@ -212,7 +212,7 @@
  {
   "id": "q12",
   "set": "test",
-  "question": "Do we convert better on desktop or on mobile?",
+  "question": "Do we convert better on desktop or on mobile? Just those two.",
   "answer": [
    [
     "desktop",
@@ -398,7 +398,7 @@
  {
   "id": "q26",
   "set": "test",
-  "question": "How much gross margin did knives make in 2026?",
+  "question": "How much gross margin did knives make in 2026, in euros?",
   "answer": [
    [
     26924.989999999998
@@ -421,7 +421,7 @@
  {
   "id": "q28",
   "set": "test",
-  "question": "How much revenue comes from orders we cannot tie to a visit?",
+  "question": "How many euros of revenue come from orders we cannot tie to a visit?",
   "answer": [
    [
     115384.18000000001

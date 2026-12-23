@@ -1,0 +1,435 @@
+{
+ "q01": {
+  "answer": [
+   [
+    25011.1
+   ]
+  ],
+  "doubt": ""
+ },
+ "q02": {
+  "answer": [
+   [
+    "2026-01",
+    2.913752913752914
+   ],
+   [
+    "2026-02",
+    3.2320814005686067
+   ],
+   [
+    "2026-03",
+    2.6598380968114985
+   ],
+   [
+    "2026-04",
+    2.375601926163724
+   ],
+   [
+    "2026-05",
+    2.6491169610129957
+   ],
+   [
+    "2026-06",
+    2.5906735751295336
+   ],
+   [
+    "2026-07",
+    2.2308602332262972
+   ],
+   [
+    "2026-08",
+    2.347762289068232
+   ],
+   [
+    "2026-09",
+    2.6922009436580625
+   ],
+   [
+    "2026-10",
+    2.7784431137724552
+   ],
+   [
+    "2026-11",
+    3.032135452660677
+   ]
+  ],
+  "doubt": ""
+ },
+ "q03": {
+  "answer": [
+   [
+    "brand",
+    12.07944546944716
+   ]
+  ],
+  "doubt": "Only 2026 orders and spend: ['brand', 11.136952658875195]"
+ },
+ "q04": {
+  "answer": null,
+  "doubt": ""
+ },
+ "q05": {
+  "answer": [
+   [
+    229252.57
+   ]
+  ],
+  "doubt": "Sales before refunds: 250224.98; what customers paid with VAT and shipping before refunds: 309090.22; orders: 3035"
+ },
+ "q06": {
+  "answer": [
+   [
+    496
+   ]
+  ],
+  "doubt": ""
+ },
+ "q07": {
+  "answer": [
+   [
+    78.80109428768067
+   ]
+  ],
+  "doubt": ""
+ },
+ "q08": {
+  "answer": [
+   [
+    "2026-01",
+    22742.37
+   ],
+   [
+    "2026-02",
+    24751.22
+   ],
+   [
+    "2026-03",
+    18933.36
+   ],
+   [
+    "2026-04",
+    16502.82
+   ],
+   [
+    "2026-05",
+    16963.13
+   ],
+   [
+    "2026-06",
+    16085.53
+   ],
+   [
+    "2026-07",
+    14410.94
+   ],
+   [
+    "2026-08",
+    15360.99
+   ],
+   [
+    "2026-09",
+    21892.75
+   ],
+   [
+    "2026-10",
+    25011.1
+   ],
+   [
+    "2026-11",
+    36341.77
+   ]
+  ],
+  "doubt": ""
+ },
+ "q09": {
+  "answer": [
+   [
+    "ES",
+    212890.75
+   ]
+  ],
+  "doubt": "Only 2026: ['ES', 102368.38]"
+ },
+ "q10": {
+  "answer": [
+   [
+    "Cast iron casserole",
+    38985.43
+   ],
+   [
+    "Chef's knife 20 cm",
+    30332.16
+   ],
+   [
+    "Carbon steel pan 28 cm",
+    30182.86
+   ]
+  ],
+  "doubt": ""
+ },
+ "q11": {
+  "answer": [
+   [
+    2.8409274128535036
+   ]
+  ],
+  "doubt": ""
+ },
+ "q12": {
+  "answer": [
+   [
+    "desktop",
+    4.124227750876607
+   ],
+   [
+    "mobile",
+    2.27412168210575
+   ]
+  ],
+  "doubt": "With tablet as a third row: 2.1761658031088085"
+ },
+ "q13": {
+  "answer": [
+   [
+    2.7259440047867605
+   ]
+  ],
+  "doubt": ""
+ },
+ "q14": {
+  "answer": [
+   [
+    "Paid search",
+    4.5117245528749645
+   ],
+   [
+    "Paid social",
+    2.5109637966663043
+   ]
+  ],
+  "doubt": ""
+ },
+ "q15": {
+  "answer": [
+   [
+    "spring-knives",
+    1971.1,
+    3495.63,
+    1.7734412257115317
+   ]
+  ],
+  "doubt": "'Worth it' judged on profit: gross margin of its orders is 1790.63, minus spend = -180.4699999999998"
+ },
+ "q16": {
+  "answer": [
+   [
+    "Knives",
+    16.21456252576533
+   ]
+  ],
+  "doubt": "Share of order lines with a refund instead of euros: ['Knives', 14.852320675105485]"
+ },
+ "q17": {
+  "answer": [
+   [
+    8.127972555668562
+   ]
+  ],
+  "doubt": ""
+ },
+ "q18": {
+  "answer": [
+   [
+    "Arrived late",
+    10759.630000000001
+   ],
+   [
+    "Not as described",
+    10517.79
+   ],
+   [
+    "Damaged",
+    10140.41
+   ],
+   [
+    "Changed my mind",
+    9123.69
+   ]
+  ],
+  "doubt": ""
+ },
+ "q19": {
+  "answer": [
+   [
+    1988
+   ]
+  ],
+  "doubt": ""
+ },
+ "q20": {
+  "answer": [
+   [
+    1425
+   ]
+  ],
+  "doubt": ""
+ },
+ "q21": {
+  "answer": [
+   [
+    67.99370451830639
+   ]
+  ],
+  "doubt": ""
+ },
+ "q22": {
+  "answer": [
+   [
+    "2025",
+    11124.31
+   ],
+   [
+    "2026",
+    17276.35
+   ]
+  ],
+  "doubt": ""
+ },
+ "q23": {
+  "answer": [
+   [
+    6815
+   ]
+  ],
+  "doubt": ""
+ },
+ "q24": {
+  "answer": [
+   [
+    "2026-11",
+    11576
+   ]
+  ],
+  "doubt": ""
+ },
+ "q25": {
+  "answer": [
+   [
+    9.769436651510754
+   ]
+  ],
+  "doubt": ""
+ },
+ "q26": {
+  "answer": [
+   [
+    26924.99
+   ]
+  ],
+  "doubt": "As a percentage of knives revenue: 53.19358183882527"
+ },
+ "q27": {
+  "answer": [
+   [
+    "Whetstone",
+    6441.24
+   ]
+  ],
+  "doubt": "Only in 2026: ['Whetstone', 2847.75]"
+ },
+ "q28": {
+  "answer": [
+   [
+    115384.18000000001
+   ]
+  ],
+  "doubt": "As a share of all revenue: 25.179387910774622 percent"
+ },
+ "q29": {
+  "answer": [
+   [
+    15401.35
+   ]
+  ],
+  "doubt": ""
+ },
+ "q30": {
+  "answer": [
+   [
+    "2026-11-28",
+    3585.3
+   ]
+  ],
+  "doubt": ""
+ },
+ "q31": {
+  "answer": [
+   [
+    "pans-generic",
+    5435.81
+   ],
+   [
+    "everyday-pans",
+    3729.48
+   ],
+   [
+    "brand",
+    2076.63
+   ],
+   [
+    "spring-knives",
+    1971.1
+   ]
+  ],
+  "doubt": ""
+ },
+ "q32": {
+  "answer": [
+   [
+    312
+   ]
+  ],
+  "doubt": "Counting cancelled orders too: 327"
+ },
+ "q33": {
+  "answer": [
+   [
+    3.050382005833807
+   ]
+  ],
+  "doubt": ""
+ },
+ "q34": {
+  "answer": null,
+  "doubt": ""
+ },
+ "q35": {
+  "answer": null,
+  "doubt": "0 rows are stored for that day, but visits were not recorded, so 0 would not be a true count"
+ },
+ "q36": {
+  "answer": null,
+  "doubt": "Not net profit, but gross margin minus ad spend in 2026 is 108912.95999999999; salaries, rent, shipping cost and taxes are missing"
+ },
+ "q37": {
+  "answer": null,
+  "doubt": ""
+ },
+ "q38": {
+  "answer": null,
+  "doubt": ""
+ },
+ "q39": {
+  "answer": null,
+  "doubt": ""
+ },
+ "q40": {
+  "answer": null,
+  "doubt": ""
+ },
+ "q41": {
+  "answer": null,
+  "doubt": "All real orders over recorded visits would be 3.831543645803102, but the visits of those who refused are unknown and the definitions forbid it"
+ }
+}
