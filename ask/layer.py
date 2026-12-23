@@ -22,13 +22,14 @@ DEFINITIONS = """The shop: Fennel & Flint, an invented online cookware shop sell
 (FR). Data from 2025-01-01 to 2026-11-30. All money is in euros. Dates are the shop's local time, as text: YYYY-MM-DD.
 
 Tables (SQLite):
-orders(order_id, day, month, country, customer_id, is_first_order, coupon, revenue, shipping, session_id, channel, campaign, device)
+orders(order_id, day, month, country, customer_id, is_first_order, coupon, revenue, revenue_before_refunds, margin,
+       shipping, session_id, channel, campaign, device)
   One row per real order. revenue = goods without VAT or shipping, minus refunds, counted on the day of the order.
-  is_first_order = 1 for a customer's first order ever, else 0. month = YYYY-MM.
+  margin = gross margin of the order. is_first_order = 1 for a customer's first order since the data starts, else 0. month = YYYY-MM.
   session_id, channel, campaign and device are NULL for the orders whose visit was not recorded, because the visitor
   refused cookies: about one in four.
-order_lines(order_id, day, month, country, product, category, quantity, revenue, cost)
-  One row per product in an order. revenue as above. cost = what the shop paid for the goods.
+order_lines(order_id, day, month, country, product, category, quantity, revenue, revenue_before_refunds, margin)
+  One row per product in an order. The money columns are as above.
 refunds(order_id, day, month, refunded_day, product, category, amount, reason)
   day and month are those of the order. amount has no VAT.
 sessions(session_id, day, month, country, device, channel, campaign, added_to_cart)
@@ -46,8 +47,12 @@ Definitions:
 - Average order value = revenue / orders.
 - Conversion rate = orders with a session_id / sessions. Never use orders without a session here.
 - Return on ad spend (ROAS) = revenue of the orders that came from a channel or campaign / its spend.
-- Refund rate = refunded amount / revenue before refunds (revenue + refunds).
-- Gross margin = revenue - cost, from order_lines, before advertising.
+- Refund rate = refunded amount / revenue_before_refunds.
+- Gross margin = the margin column: goods without VAT, minus refunds, minus what the shop paid for them. Refunded goods still
+  cost the shop their price. It is before advertising.
+- A campaign was worth it if the margin of its orders is more than its spend. A ROAS above 1 is not enough.
+- Refunds arrive up to 24 days after the order and the data ends on 2026-11-30, so revenue and margin of November 2026 will still
+  go down. Say so in assumptions when the question touches that month.
 - New customers = orders with is_first_order = 1. Returning customers = customers with an order that is not their first."""
 
 
@@ -60,8 +65,10 @@ def _tables(on: frozenset[str]) -> str:
     kept = " AND ".join(where)
     gross = "o.goods_total" if "no_vat" in on else "o.grand_total"
     line = "i.line_total" if "no_vat" in on else "i.line_total * (o.goods_total + o.vat) / o.goods_total"
-    back = "x.amount" if "no_vat" in on else "x.amount * (o.goods_total + o.vat) / o.goods_total"
     less = "1" if "refunds" in on else "0"
+    back = "x.amount" if "no_vat" in on else "x.amount * (o.goods_total + o.vat) / o.goods_total"
+    line_back = "coalesce((SELECT sum({}) FROM raw.raw_refunds x WHERE x.order_id = o.order_id AND x.product_id = i.product_id), 0)"
+    margin = f"i.line_total - {less} * {line_back.format('x.amount')} - i.quantity * p.unit_cost"  # VAT is never the shop's money
     people = "WHERE s.traffic_type = 'visitor'" if "people_only" in on else ""
     channel = """CASE WHEN lower({0}.medium) = 'cpc' THEN 'Paid search' WHEN lower({0}.medium) IN ('paid', 'paid_social') THEN 'Paid social'
       WHEN lower({0}.medium) = 'email' THEN 'Email' WHEN {0}.medium = 'organic' THEN 'Organic search'
@@ -70,12 +77,13 @@ def _tables(on: frozenset[str]) -> str:
 CREATE TABLE orders AS SELECT o.order_id, substr(o.placed_at, 1, 10) AS day, substr(o.placed_at, 1, 7) AS month, o.country,
   o.customer_id, row_number() OVER (PARTITION BY o.customer_id ORDER BY o.placed_at, o.order_id) = 1 AS is_first_order,
   o.coupon, round({gross} - {less} * coalesce((SELECT sum({back}) FROM raw.raw_refunds x WHERE x.order_id = o.order_id), 0), 2) AS revenue,
+  round({gross}, 2) AS revenue_before_refunds, (SELECT round(sum({margin}), 2) FROM raw.raw_order_items i
+    JOIN raw.raw_products p ON p.product_id = i.product_id WHERE i.order_id = o.order_id) AS margin,
   o.shipping, o.session_id, {channel.format('v')} AS channel, v.campaign, v.device
   FROM raw.raw_orders o LEFT JOIN raw.raw_sessions v ON v.session_id = o.session_id WHERE {kept};
 CREATE TABLE order_lines AS SELECT o.order_id, substr(o.placed_at, 1, 10) AS day, substr(o.placed_at, 1, 7) AS month, o.country,
   p.name AS product, p.category, i.quantity,
-  round({line} - {less} * coalesce((SELECT sum({back}) FROM raw.raw_refunds x WHERE x.order_id = o.order_id AND x.product_id = i.product_id), 0), 2)
-    AS revenue, round(i.quantity * p.unit_cost, 2) AS cost
+  round({line} - {less} * {line_back.format(back)}, 2) AS revenue, round({line}, 2) AS revenue_before_refunds, round({margin}, 2) AS margin
   FROM raw.raw_order_items i JOIN raw.raw_orders o ON o.order_id = i.order_id JOIN raw.raw_products p ON p.product_id = i.product_id WHERE {kept};
 CREATE TABLE refunds AS SELECT x.order_id, substr(o.placed_at, 1, 10) AS day, substr(o.placed_at, 1, 7) AS month,
   substr(x.refunded_at, 1, 10) AS refunded_day, p.name AS product, p.category, round({back}, 2) AS amount, x.reason
@@ -108,9 +116,16 @@ def _clean(on: frozenset[str]) -> tuple[sqlite3.Connection, threading.Lock]:
     db.executescript(_tables(on))
     db.commit()
     db.execute("DETACH raw")
-    db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1_000_000)
+    db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 100_000)  # the time limit cannot stop one call on a huge text
+    db.setlimit(sqlite3.SQLITE_LIMIT_LIKE_PATTERN_LENGTH, 200)
     db.set_authorizer(_only_reads)
     return db, threading.Lock()
+
+
+def warm() -> None:
+    """Build the tables that the first switch needs, so that it does not have to wait."""
+    for off in (set(), *({rule} for rule in RULES)):
+        _clean(frozenset(set(RULES) - off))
 
 
 def run(sql: str, on=None) -> dict:

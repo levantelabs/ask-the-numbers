@@ -30,7 +30,7 @@ def answer(question: str, off: list[str]) -> None:
     for r in table:
         print("  " + "  ".join(cell.ljust(w) for cell, w in zip(r, widths)).rstrip())
     for text in out["assumptions"]:
-        print(f"\n  Assumed: {text}", end="")
+        print(f"\n  Assumed{', with every rule on' if off else ''}: {text}", end="")
     for rule in off:
         print(f"\n  Switched off: {RULES[rule].lower()}", end="")
     print(f"\n\n  {out['sql']}")
@@ -48,8 +48,8 @@ def main() -> None:
             return answer(" ".join(args.question), args.without)
         except (NoAnswer, BadQuery, anthropic.APIError) as error:
             sys.exit(str(error))
-    from .shop import ready
-    ready()
+    from .layer import warm
+    warm()
     import uvicorn
     url = f"http://127.0.0.1:{args.port}"
     print(f"Open {url}")

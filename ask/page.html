@@ -40,7 +40,7 @@ table { border-collapse:collapse; margin:10px 0 4px; font-size:14px } .wide { ov
 .rule[aria-checked=true] .sw { background:var(--agreed) } .rule[aria-checked=true] .sw::after { left:19px }
 .rule small { font-size:13.5px; color:var(--soft) } .rule small b { color:var(--off); font-weight:600 } .rule[aria-checked=false] small b { color:var(--agreed) } .rule.none { opacity:.62 }
 #reset { border:1px solid #98a29c; background:#fff; border-radius:6px; padding:7px 12px; margin-top:8px } #reset[hidden] { display:none }
-.none-here .answer { color:var(--soft) } .missing { font-size:18px; max-width:36em }
+.wait { opacity:.35 } .none-here .answer { color:var(--soft) } .missing { font-size:18px; max-width:36em }
 @media (max-width:1080px) { body { grid-template-columns:270px minmax(0,1fr) } aside { grid-column:1/-1; border:solid var(--line); border-width:1px 0 0 } }
 @media (max-width:760px) { body { display:flex; flex-direction:column } nav { border:0; border-bottom:1px solid var(--line); padding-bottom:14px } nav, aside { padding-left:16px; padding-right:16px }
   #list { display:flex; overflow-x:auto; margin:10px -16px 0; padding:2px 16px 8px } #list button { flex:0 0 200px; background:#fff; box-shadow:0 0 0 1px var(--line) } #list button[aria-current=true] { box-shadow:0 0 0 2px var(--ink) } main { padding:22px 16px 28px } }
@@ -83,7 +83,7 @@ function questions() {
 const mark = () => document.querySelectorAll("#list button").forEach(b => b.setAttribute("aria-current", b.dataset.id === current));
 
 async function open(id) {
-  if (id !== current) { on = new Set(Object.keys(start.rules)); bars = {}; $("#main").replaceChildren() }
+  if (id !== current) { on = new Set(Object.keys(start.rules)); bars = {}; $("#main").classList.add("wait") }
   current = id; mark();
   const mine = ++turn;
   try { const a = await get("/api/answer/" + id, { rules: [...on] }); if (mine === turn) draw(a) } catch (e) { if (mine === turn) say(e.message) }
@@ -109,7 +109,7 @@ function shape(a) {  // which column is the name and which is the figure
   return name < 0 || !nums.length || t.rows.length < 2 || a.chart === "none" ? null : { name, fig: nums[nums.length - 1] };
 }
 function barChart(a, s, changed) {
-  let box = $(".bars"); if (!box) { box = el("div", "bars"); bars = {} }
+  let box = $(".bars"); if (!box || !Object.keys(bars).length) { box = el("div", "bars"); bars = {} }
   const old = Object.fromEntries(a.agreed.map((r, i) => [a.agreed_names[i], r[s.fig]])), top = Math.max(...a.table.rows.map(r => r[s.fig]), ...Object.values(old), 0) || 1, seen = new Set();
   a.table.rows.slice(0, 20).forEach((r, i) => {
     const id = a.shown[i][s.name]; seen.add(id); let b = bars[id];

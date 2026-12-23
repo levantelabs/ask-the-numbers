@@ -1,7 +1,7 @@
 """Question in, checked answer out.
 
-Claude writes one SQL query and a sentence with blanks. Code runs the query and fills in the blanks, so every figure
-on the screen comes from the database. A figure that Claude types itself is caught and the sentence is not shown.
+Claude writes one SQL query and a sentence with blanks. Code runs the query and fills in the blanks. A
+figure that Claude types in the sentence itself, in digits, is caught and the sentence is not shown.
 """
 import os
 import re
@@ -67,10 +67,10 @@ def show(name: str, value) -> str:
 
 
 def typed_figures(sentence: str, question: str) -> list[str]:
-    """Figures that Claude typed itself: digits outside the blanks that are not in the question. Years are fine."""
-    outside = BLANK.sub(" ", sentence)
+    """Digits outside the blanks that are not in the question. Years are fine. It does not catch figures written as words."""
+    outside = re.sub(r"(?<![€\d.,])\b202[56]\b(?![%\d])", " ", BLANK.sub(" ", sentence))
     return [n for n in re.findall(r"\d[\d.,]*", outside)
-            if n.rstrip(".,") not in re.findall(r"\d+(?:[.,]\d+)*", question) and not re.fullmatch(r"202[56][.,]?", n)]
+            if n.rstrip(".,") not in re.findall(r"\d+(?:[.,]\d+)*", question)]
 
 
 UNIT = re.compile(r"(_eur(?:@\d+)?\})\s*(?:euros?|EUR|€)(?!\w)|(_pct(?:@\d+)?\})\s*(?:%|per ?cent(?!\w))")

@@ -275,7 +275,7 @@
     16.21456252576533
    ]
   ],
-  "sql": "SELECT l.category, 100.0*(SELECT sum(amount) FROM refunds r WHERE r.category=l.category)/(sum(revenue)+(SELECT sum(amount) FROM refunds r WHERE r.category=l.category)) x FROM order_lines l GROUP BY 1 ORDER BY x DESC LIMIT 1"
+  "sql": "SELECT l.category, 100.0*(SELECT sum(amount) FROM refunds r WHERE r.category=l.category)/sum(revenue_before_refunds) x FROM order_lines l GROUP BY 1 ORDER BY x DESC LIMIT 1"
  },
  {
   "id": "q17",
@@ -286,7 +286,7 @@
     8.127972555668562
    ]
   ],
-  "sql": "SELECT 100.0*(SELECT sum(amount) FROM refunds)/((SELECT sum(amount) FROM refunds)+(SELECT sum(revenue) FROM orders))"
+  "sql": "SELECT 100.0*(SELECT sum(amount) FROM refunds)/(SELECT sum(revenue_before_refunds) FROM orders)"
  },
  {
   "id": "q18",
@@ -404,7 +404,7 @@
     26924.989999999998
    ]
   ],
-  "sql": "SELECT sum(revenue)-sum(cost) FROM order_lines WHERE category='Knives' AND day>='2026'"
+  "sql": "SELECT sum(margin) FROM order_lines WHERE category='Knives' AND day>='2026'"
  },
  {
   "id": "q27",
@@ -416,7 +416,7 @@
     6441.24
    ]
   ],
-  "sql": "SELECT product, sum(revenue)-sum(cost) m FROM order_lines GROUP BY 1 ORDER BY m LIMIT 1"
+  "sql": "SELECT product, sum(margin) m FROM order_lines GROUP BY 1 ORDER BY m LIMIT 1"
  },
  {
   "id": "q28",
@@ -654,7 +654,7 @@
     49.62780656047289
    ]
   ],
-  "sql": "SELECT 100.0*(sum(revenue)-sum(cost))/sum(revenue) FROM order_lines WHERE category='Boards'"
+  "sql": "SELECT 100.0*(sum(margin))/sum(revenue) FROM order_lines WHERE category='Boards'"
  },
  {
   "id": "q50",
