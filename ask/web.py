@@ -48,19 +48,23 @@ def has_key() -> bool:
 
 
 def effects(plan: Plan, on: set[str]) -> dict[str, str]:
-    """What each rule does to this answer, with the others left as they are: the first figure on the other side of the switch."""
+    """What each rule does to this answer, with the others left as they are: the headline on the other side of the switch."""
     here, out = run(plan.sql, on), {}
     for rule in RULES:
         there = run(plan.sql, on ^ {rule})
-        out[rule] = "" if there["rows"] == here["rows"] else first_figure(there) or "changes the answer"
+        out[rule] = "" if there["rows"] == here["rows"] else headline(there, here)
     return out
 
 
-def first_figure(table: dict) -> str:
-    """The last figure of the first row, with its name when the row has one: "Copper saucepan €51,003"."""
+def headline(table: dict, other: dict) -> str:
+    """The first row in short: its name and last figure ("Copper saucepan €51,003"), or its verdict if that is what changes."""
     if not table["rows"]:
-        return "no rows"
+        return "nothing"
     row = list(zip(table["columns"], table["rows"][0]))
+    if other["rows"]:
+        verdicts = [v for v, was in list(zip(table["rows"][0], other["rows"][0]))[1:] if isinstance(v, str) and v != was]
+        if verdicts:
+            return verdicts[0]
     figures = [show(c, v) for c, v in row if isinstance(v, (int, float))]
     names = [show(c, v) for c, v in row if isinstance(v, str)]
     return " ".join(names[:1] + figures[-1:])
@@ -75,7 +79,7 @@ def view(plan: Plan, question: str, rules: list[str] | None = None) -> dict:
         out["agreed"] = agreed["rows"]
         out["agreed_names"] = [next((show("", v) for v in row if isinstance(v, str)), "") for row in agreed["rows"]]
         out["shown"] = [[show(c, v) for c, v in zip(out["table"]["columns"], row)] for row in out["table"]["rows"]]
-        out["agreed_first"] = first_figure(agreed)
+        out["agreed_first"] = headline(agreed, out["table"])
     return out
 
 

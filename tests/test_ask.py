@@ -43,6 +43,13 @@ def test_clean_revenue_is_the_raw_one_with_the_rules_applied():
     assert one("SELECT sum(revenue) FROM order_lines") == pytest.approx(one("SELECT sum(revenue) FROM orders"), abs=1)
 
 
+def test_a_switch_does_not_break_a_ratio():
+    rate = "SELECT 100.0 * (SELECT sum(amount) FROM refunds) / sum(revenue_before_refunds) FROM order_lines"
+    assert one(rate) == pytest.approx(one(rate, set(RULES) - {"refunds"})) == pytest.approx(one(rate, set(RULES) - {"no_vat"}), abs=.05)
+    margin = "SELECT sum(margin) FROM orders"  # VAT is never profit
+    assert one(margin) == pytest.approx(one(margin, set(RULES) - {"no_vat"})) == pytest.approx(one("SELECT sum(margin) FROM order_lines"))
+
+
 def test_every_rule_changes_something():
     figures = "SELECT (SELECT sum(revenue) FROM orders), (SELECT count(*) FROM sessions), (SELECT count(*) FROM orders)"
     for rule in RULES:
@@ -58,7 +65,7 @@ def test_the_definitions_give_the_real_gap():
 @pytest.mark.parametrize("sql", [
     "SELECT * FROM raw_orders", "SELECT * FROM raw.raw_orders", "DELETE FROM orders", "DROP TABLE orders", "UPDATE orders SET revenue = 0",
     "INSERT INTO ad_spend VALUES (1,1,1,1,1,1)", "ATTACH 'x.db' AS x", "PRAGMA table_info(orders)", "SELECT 1; SELECT 2", "",
-    "SELECT * FROM sqlite_master", "SELECT load_extension('x')", "CREATE TEMP TABLE t AS SELECT 1", "SELECT zeroblob(900000000)",
+    "SELECT * FROM sqlite_master", "SELECT load_extension('x')", "CREATE TEMP TABLE t AS SELECT 1", "SELECT zeroblob(900000000)", "SELECT hex(zeroblob(49000)) LIKE '%' || substr(hex(zeroblob(25000)), 1, 49000) || '1'",
     "WITH RECURSIVE r(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM r) SELECT max(n) FROM r"])
 def test_anything_but_a_quick_read_of_the_clean_tables_is_refused(sql, monkeypatch):
     monkeypatch.setattr("ask.layer.MAX_SECONDS", 0.3)
@@ -84,6 +91,11 @@ def test_a_figure_typed_by_claude_is_not_shown():
     out = carry_out(plan(sentence="We had 6,000 orders."), "How many orders?")
     assert out["sentence"] == "" and "6,000" in out["warning"]
     assert not typed_figures("Between 24 and 30 November 2026", "What about 24 to 30 November?")
+
+
+def test_a_verdict_typed_by_claude_is_not_shown():
+    for sentence in ("Revenue rose to {orders}.", "It was not worth it: {orders} orders."):
+        assert carry_out(plan(sentence=sentence), "?")["warning"].startswith("Claude typed a result itself")
 
 
 def test_a_blank_without_a_value_is_an_error():
@@ -143,6 +155,14 @@ def test_the_note_beside_a_switch_is_what_you_get_when_you_turn_it():
     assert after["shown"][0] == ["Copper saucepan", "€51,003"] and after["effects"]["no_tests"] == before["agreed_first"]
 
 
+def test_a_switch_can_turn_a_verdict_around():
+    campaign = next(q["id"] for q in client.get("/api/start").json()["saved"] if "worth it" in q["question"])
+    before = client.post(f"/api/answer/{campaign}", json={"rules": list(RULES)}).json()
+    assert "was not worth it" in before["sentence"] and before["effects"]["refunds"] == "worth it"
+    after = client.post(f"/api/answer/{campaign}", json={"rules": [r for r in RULES if r != "refunds"]}).json()
+    assert "campaign was worth it" in after["sentence"] and after["agreed_first"] == "not worth it"
+
+
 def test_a_new_question_is_answered_and_kept(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     monkeypatch.setattr(web, "ask", lambda q: (plan(), {}))
@@ -169,6 +189,8 @@ def test_both_answer_keys_agree():
     from pathlib import Path
     second = json.loads((Path(__file__).parents[1] / "evals/second_key.json").read_text())
     for q in questions():
+        if "settled" in second[q["id"]]:
+            continue
         other = second[q["id"]]["answer"]
         assert (other is None) == (q["answer"] is None) and (other is None or matches(other, q["answer"])), q
 

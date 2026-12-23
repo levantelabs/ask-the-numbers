@@ -1,0 +1,125 @@
+{
+ "q54": {
+  "status": "answered",
+  "sql": "WITH m AS (SELECT SUM(margin) AS margin FROM orders WHERE campaign = 'everyday-pans' AND substr(day,1,4) = '2026'), s AS (SELECT SUM(spend) AS spend FROM ad_spend WHERE campaign = 'everyday-pans' AND substr(day,1,4) = '2026') SELECT ROUND(m.margin,2) AS margin_eur, ROUND(s.spend,2) AS spend_eur, ROUND(m.margin - s.spend,2) AS margin_after_spend_eur, CASE WHEN m.margin > s.spend THEN 'yes, it paid for itself' ELSE 'no, it did not pay for itself' END AS verdict FROM m, s",
+  "sentence": "In 2026 the everyday pans campaign had a gross margin of {margin_eur} euros against {spend_eur} euros of spend, leaving {margin_after_spend_eur} euros after ad spend. Answer: {verdict}.",
+  "chart": "none",
+  "assumptions": [
+   "Campaign attributed by the campaign on each order",
+   "Gross margin is before advertising; 2026 includes November, which will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q55": {
+  "status": "answered",
+  "sql": "WITH sp AS (SELECT campaign, SUM(spend) AS spend FROM ad_spend WHERE channel IN ('Paid search','Paid social') GROUP BY campaign), m AS (SELECT campaign, SUM(margin) AS margin FROM orders WHERE campaign IN (SELECT campaign FROM sp) GROUP BY campaign) SELECT sp.campaign AS campaign, ROUND(COALESCE(m.margin,0) - sp.spend, 2) AS margin_after_spend_eur, CASE WHEN COALESCE(m.margin,0) > sp.spend THEN 'worth it' ELSE 'not worth it' END AS verdict FROM sp LEFT JOIN m ON m.campaign = sp.campaign ORDER BY margin_after_spend_eur DESC",
+  "sentence": "The table lists every paid campaign with its margin after ad spend and its verdict; the first row is {campaign} with {margin_after_spend_eur} euros, {verdict}.",
+  "chart": "bar",
+  "assumptions": [
+   "Paid campaigns = Paid search and Paid social; the weekly email campaign is not paid and is left out",
+   "All time; worth it means the gross margin of its orders is more than its spend",
+   "Gross margin is before advertising"
+  ],
+  "missing": ""
+ },
+ "q56": {
+  "status": "answered",
+  "sql": "SELECT CASE is_first_order WHEN 1 THEN 'first order' ELSE 'later order' END AS order_kind, ROUND(SUM(revenue) / COUNT(*), 2) AS average_order_value_eur FROM orders WHERE substr(day,1,4) = '2026' GROUP BY is_first_order ORDER BY is_first_order DESC",
+  "sentence": "In 2026, the {order_kind} averaged {average_order_value_eur} euros, and the {order_kind@2} averaged {average_order_value_eur@2} euros.",
+  "chart": "bar",
+  "assumptions": [
+   "Revenue is after refunds",
+   "2026 includes November, which will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q57": {
+  "status": "answered",
+  "sql": "SELECT SUM(quantity) AS textile_units FROM order_lines WHERE category = 'Textiles' AND substr(day,1,4) = '2025'",
+  "sentence": "We sold {textile_units} textile units in 2025.",
+  "chart": "none",
+  "assumptions": [
+   "Counts units in order lines, before refunds"
+  ],
+  "missing": ""
+ },
+ "q58": {
+  "status": "answered",
+  "sql": "SELECT ROUND(100.0 * (SELECT SUM(amount) FROM refunds WHERE category = 'Pots' AND substr(day,1,4) = '2026') / (SELECT SUM(revenue_before_refunds) FROM order_lines WHERE category = 'Pots' AND substr(day,1,4) = '2026'), 1) AS refund_rate_pct",
+  "sentence": "The refund rate for pots in 2026 is {refund_rate_pct}%.",
+  "chart": "none",
+  "assumptions": [
+   "Refunds are counted by the order date",
+   "November 2026 refunds are still arriving, so the figure may still change"
+  ],
+  "missing": ""
+ },
+ "q59": {
+  "status": "answered",
+  "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN device = 'mobile' THEN 1 ELSE 0 END) / COUNT(*), 1) AS mobile_share_pct FROM sessions",
+  "sentence": "{mobile_share_pct}% of recorded visits came from mobile phones.",
+  "chart": "none",
+  "assumptions": [
+   "Only visits from people who accepted cookies are recorded",
+   "Mobile = the mobile device; tablets are not counted"
+  ],
+  "missing": ""
+ },
+ "q60": {
+  "status": "answered",
+  "sql": "SELECT ROUND(SUM(revenue),2) AS tablet_revenue_eur FROM orders WHERE device = 'tablet' AND substr(day,1,4) = '2026'",
+  "sentence": "Tablets brought in {tablet_revenue_eur} euros of revenue in 2026.",
+  "chart": "none",
+  "assumptions": [
+   "Device comes from the recorded visit, so orders with no recorded visit are not included",
+   "Revenue is after refunds"
+  ],
+  "missing": ""
+ },
+ "q61": {
+  "status": "answered",
+  "sql": "SELECT campaign, ROUND(SUM(spend) / SUM(clicks), 2) AS cost_per_click_eur FROM ad_spend WHERE substr(day,1,4) = '2026' AND channel IN ('Paid search','Paid social') GROUP BY campaign ORDER BY cost_per_click_eur DESC",
+  "sentence": "Cost per click in 2026 for each paid campaign is in the table: {campaign} costs {cost_per_click_eur} euros per click, and {campaign@2} costs {cost_per_click_eur@2} euros per click.",
+  "chart": "bar",
+  "assumptions": [
+   "Paid campaigns only: Paid search and Paid social",
+   "Cost per click = spend / clicks, summed over 2026"
+  ],
+  "missing": ""
+ },
+ "q62": {
+  "status": "answered",
+  "sql": "SELECT SUM(CASE WHEN substr(day,1,4) = '2025' THEN 1 ELSE 0 END) AS orders_q1_2025, SUM(CASE WHEN substr(day,1,4) = '2026' THEN 1 ELSE 0 END) AS orders_q1_2026, CASE WHEN SUM(CASE WHEN substr(day,1,4) = '2026' THEN 1 ELSE 0 END) > SUM(CASE WHEN substr(day,1,4) = '2025' THEN 1 ELSE 0 END) THEN 'yes, more orders in Q1 2026' ELSE 'no, not more orders in Q1 2026' END AS verdict FROM orders WHERE country = 'DE' AND month IN ('2025-01','2025-02','2025-03','2026-01','2026-02','2026-03')",
+  "sentence": "Answer: {verdict}. German orders in the first quarter were {orders_q1_2026} in 2026 and {orders_q1_2025} in 2025.",
+  "chart": "none",
+  "assumptions": [
+   "Counts orders, not orders per customer",
+   "First quarter = January to March; Germany = DE"
+  ],
+  "missing": ""
+ },
+ "q63": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "No supplier names or purchase prices in the data; margin shows only the result after cost, not what each supplier charges."
+ },
+ "q64": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "Visits were not recorded on 13 March 2026 (tracking was blocked from 10 to 13 March 2026), so there are no paid search visits for that day."
+ },
+ "q65": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "No customer satisfaction, survey or review data; refund reasons are not a satisfaction measure, and there is no split by country."
+ }
+}

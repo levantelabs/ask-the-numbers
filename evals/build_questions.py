@@ -60,6 +60,19 @@ Q = [  # set, question, SQL of the right answer
  ("fresh", "Which of our emails had the best open rate?", NONE),
  ("fresh", "How many mobile visits came in between 11 and 12 March 2026?", NONE),
  ("fresh", "How long does delivery to Germany take?", NONE),
+ # Kept encrypted until the last measurement was over.
+ ("last", "Did the everyday pans campaign pay for itself in 2026? Show its margin after the ad spend.", "SELECT sum(margin)-(SELECT sum(spend) FROM ad_spend WHERE campaign='everyday-pans' AND day>='2026') FROM orders WHERE campaign='everyday-pans' AND day>='2026'"),
+ ("last", "Which campaigns were worth it, all time? List every paid campaign with its margin after ad spend.", "SELECT a.campaign, (SELECT sum(margin) FROM orders o WHERE o.campaign=a.campaign)-sum(spend) FROM ad_spend a GROUP BY 1"),
+ ("last", "Compare the average value of first orders with that of later orders, in 2026.", "SELECT sum(revenue)/count(*) FROM orders WHERE day>='2026' GROUP BY is_first_order"),
+ ("last", "How many textiles did we sell in 2025, in units?", "SELECT sum(quantity) FROM order_lines WHERE category='Textiles' AND day<'2026'"),
+ ("last", "Refund rate of pots in 2026?", "SELECT 100.0*(SELECT sum(amount) FROM refunds WHERE category='Pots' AND day>='2026')/sum(revenue_before_refunds) FROM order_lines WHERE category='Pots' AND day>='2026'"),
+ ("last", "What share of our visits come from mobile phones?", "SELECT 100.0*sum(device='mobile')/count(*) FROM sessions"),
+ ("last", "How much revenue did tablets bring in during 2026?", "SELECT sum(revenue) FROM orders WHERE device='tablet' AND day>='2026'"),
+ ("last", "Give me the cost per click of each paid campaign in 2026.", "SELECT campaign, 1.0*sum(spend)/sum(clicks) FROM ad_spend WHERE day>='2026' GROUP BY 1"),
+ ("last", "Did German customers order more often in the first quarter of 2026 than in the first quarter of 2025? Show the number of orders in each.", "SELECT count(*) FROM orders WHERE country='DE' AND substr(day,6,2)<='03' GROUP BY substr(day,1,4)"),
+ ("last", "Which supplier has the best prices?", NONE),
+ ("last", "How many visits did paid search bring on 13 March 2026?", NONE),
+ ("last", "How satisfied are our French customers?", NONE),
 ]
 
 

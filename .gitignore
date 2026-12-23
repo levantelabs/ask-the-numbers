@@ -1,4 +1,4 @@
-evals/results/*/prompts.txt
+
 __pycache__/
 .pytest_cache/
 .venv/

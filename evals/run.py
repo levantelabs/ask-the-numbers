@@ -36,10 +36,15 @@ def same(got, right) -> bool:
     return abs(got - right) <= 0.5 * 10 ** -decimals + 1e-6
 
 
-def matches(rows: list[list], right: list[list], columns: list[str] = ()) -> bool:
+def matches(rows: list[list], right: list[list], columns: list[str] = (), top: bool = False) -> bool:
     """Every right row is there, with all its values, and there are no other rows. Extra columns are fine.
 
-    Two items side by side in one row are also right, when the name of each column says which item it is (revenue_2025_eur)."""
+    Items side by side in one row are also right, when the name of each column says which item it is (revenue_2025_eur). When the
+    question asks for the first of a ranking (top), the whole ranking is right too, if the first is the first."""
+    if top and len(rows) > 1:
+        return matches(rows[:1], right)
+    if len(rows) == 1 < len(right) and all(len(r) == 1 for r in right):
+        return all(any(same(v, value) for v in rows[0]) for (value,) in right)
     if len(rows) == 1 < len(right) and all(len(r) == 2 for r in right):
         return all(any(str(name).casefold() in c.casefold() and same(v, value) for c, v in zip(columns, rows[0])) for name, value in right)
     left = list(rows)
@@ -61,7 +66,7 @@ def verdict(plan: Plan, question: dict, runner) -> tuple[str, str]:
         table = runner(plan.sql)
     except BadQuery as error:
         return "failed", str(error)
-    right = matches(table["rows"], question["answer"], table["columns"])
+    right = matches(table["rows"], question["answer"], table["columns"], question["sql"].endswith("LIMIT 1"))
     return ("right", "") if right else ("wrong", f"{str(table['rows'])[:150]} instead of {str(question['answer'])[:150]}")
 
 

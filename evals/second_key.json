@@ -525,5 +525,131 @@
  "q53": {
   "answer": null,
   "doubt": ""
+ },
+ "q54": {
+  "answer": [
+   [
+    "everyday-pans",
+    2090.8399999999997
+   ]
+  ],
+  "doubt": "Counts only orders with a session; about one in four orders cannot be attributed, so the true margin is probably higher."
+ },
+ "q55": {
+  "answer": [
+   [
+    "brand",
+    21614.43
+   ],
+   [
+    "everyday-pans",
+    4103.299999999999
+   ],
+   [
+    "pans-generic",
+    852.6299999999992
+   ],
+   [
+    "spring-knives",
+    -180.4699999999998
+   ]
+  ],
+  "doubt": "Counts only orders with a session; unattributed orders would raise every campaign."
+ },
+ "q56": {
+  "answer": [
+   [
+    "new customers",
+    78.47562176165803
+   ],
+   [
+    "returning customers",
+    79.938677852349
+   ]
+  ],
+  "doubt": "The written definitions overlap (a customer new in 2026 with 2+ orders is in both). First orders vs later orders in 2026: 78.32135311871228 vs 79.84001089324619. Customers new in 2026 vs customers from before 2026: 78.47562176165803 vs 83.11200980392157.",
+  "settled": "The definitions overlapped here, so the question was reworded, before measuring, to the first reading given in the doubt: 78.32 and 79.84."
+ },
+ "q57": {
+  "answer": [
+   [
+    "Textiles",
+    762
+   ]
+  ],
+  "doubt": "Units sold, returned units not deducted (refunds hold no quantity)."
+ },
+ "q58": {
+  "answer": [
+   [
+    "Pots",
+    4.576116151230714
+   ]
+  ],
+  "doubt": ""
+ },
+ "q59": {
+  "answer": [
+   [
+    "mobile",
+    64.12111831285672
+   ]
+  ],
+  "doubt": "Tablets not counted as mobile phones; 10 to 13 March 2026 has no recorded visits."
+ },
+ "q60": {
+  "answer": [
+   [
+    "tablet",
+    6180.24
+   ]
+  ],
+  "doubt": "Only orders with a session have a device; 58316.27 of 2026 revenue has no known device."
+ },
+ "q61": {
+  "answer": [
+   [
+    "spring-knives",
+    0.45743792063123695
+   ],
+   [
+    "brand",
+    0.4702513586956522
+   ],
+   [
+    "pans-generic",
+    0.4746188771500917
+   ],
+   [
+    "everyday-pans",
+    0.47515352274175054
+   ]
+  ],
+  "doubt": ""
+ },
+ "q62": {
+  "answer": [
+   [
+    "Q1 2025",
+    128
+   ],
+   [
+    "Q1 2026",
+    152
+   ]
+  ],
+  "doubt": "Orders per customer instead of number of orders: 128/75 = 1.7067 in Q1 2025 and 152/131 = 1.1603 in Q1 2026, the opposite direction."
+ },
+ "q63": {
+  "answer": null,
+  "doubt": ""
+ },
+ "q64": {
+  "answer": null,
+  "doubt": "Tracking was down that day, so the table shows 0 visits; ad platforms report 58 paid search clicks, which are not visits."
+ },
+ "q65": {
+  "answer": null,
+  "doubt": "No satisfaction data; refund rate would only be a proxy."
  }
 }
