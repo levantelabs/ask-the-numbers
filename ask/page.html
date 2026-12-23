@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask the Numbers</title>
+<style>
+:root { --ink:#1d2421; --soft:#5d6863; --line:#dcdfd8; --paper:#fbfaf6; --side:#f1f1ea; --agreed:#1f7a55; --off:#b4540a; --offbg:#fdf0e3; --ghost:#aab3ad;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace }
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.45 var(--sans); min-height:100vh; display:grid; grid-template-columns:290px minmax(0,1fr) 330px }
+button, input { font:inherit; color:inherit } button { cursor:pointer }
+:focus-visible { outline:3px solid #7fb8e6; outline-offset:2px }
+nav, aside { background:var(--side); padding:22px 20px 40px } nav { border-right:1px solid var(--line) } aside { border-left:1px solid var(--line) }
+h1 { font-size:20px; letter-spacing:-.01em; margin:0 0 4px } h3 { font-size:14px; margin:0 0 4px }
+.soft { color:var(--soft); font-size:13.5px; margin:0 0 16px }
+form { display:grid; gap:7px; margin:0 0 6px } form input { padding:9px 11px; border:1px solid #98a29c; border-radius:6px; background:#fff; width:100% }
+form button { border:0; background:var(--ink); color:#fff; border-radius:6px; padding:8px } form button:disabled { opacity:.55 }
+#say { color:#a5301c; font-size:14px; margin:0 0 10px } #say:empty { display:none }
+#list { display:grid; gap:2px; margin:14px -10px 0 } #list button { text-align:left; border:0; background:none; border-radius:6px; padding:7px 10px; line-height:1.35 }
+#list button:hover { background:#e6e7de } #list button[aria-current=true] { background:#fff; box-shadow:0 0 0 1px var(--line); font-weight:600 }
+main { padding:34px clamp(20px,3.4vw,52px) 50px; min-width:0 }
+.asked { color:var(--soft); margin:0 0 6px; font-size:16px }
+.answer { font-size:clamp(23px,2.35vw,33px); line-height:1.24; letter-spacing:-.018em; margin:0; font-weight:600; max-width:26em; text-wrap:pretty }
+.answer b { font-weight:700; color:var(--agreed) } .changed .answer b { color:var(--off) }
+.was { min-height:26px; margin:10px 0 22px; color:var(--soft) } .was span { background:var(--offbg); color:#7d3a06; border-radius:4px; padding:3px 8px }
+.bars { position:relative; margin:0 0 26px } .bar { position:absolute; left:0; right:0; height:46px; transition:transform .55s cubic-bezier(.3,.8,.3,1),opacity .4s }
+.bar .name { font-size:14px; display:flex; justify-content:space-between; gap:12px } .bar .name span:last-child { font-variant-numeric:tabular-nums; font-weight:600 }
+.track { height:16px; margin-top:3px; position:relative } .fill { height:100%; background:var(--agreed); border-radius:0 4px 4px 0; transition:width .55s cubic-bezier(.3,.8,.3,1),background .3s }
+.changed .fill { background:var(--off) } .tick { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); box-shadow:0 0 0 1px var(--paper) }
+svg { display:block; width:100%; height:auto; overflow:visible; margin:0 0 18px } svg text { font:13px var(--sans); fill:var(--soft) } svg .end { font-weight:600; fill:var(--ink) }
+.key { font-size:13px; color:var(--soft); margin:0 0 12px; display:flex; gap:18px; flex-wrap:wrap } .key i { display:inline-block; width:18px; height:0; border-top:2px solid var(--off); vertical-align:middle; margin-right:6px } .key i.g { border-top:2px dashed #7d8882 } .key i.t { width:2px; height:14px; border:0; background:var(--ink) }
+#tip { position:fixed; pointer-events:none; background:var(--ink); color:#fff; border-radius:5px; padding:6px 9px; font-size:13px; white-space:pre-line; opacity:0; z-index:2 }
+.assumed { margin:0 0 18px; padding:0 0 0 18px; color:var(--soft); font-size:14.5px }
+details { border-top:1px solid var(--line); padding:10px 0 } summary { cursor:pointer; font-weight:600; font-size:14px }
+pre { font:13px/1.5 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; background:var(--side); border-radius:6px; padding:12px 14px; margin:10px 0 4px }
+table { border-collapse:collapse; margin:10px 0 4px; font-size:14px } .wide { overflow-x:auto } td, th { text-align:left; padding:4px 22px 4px 0; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums } th { font-weight:600; color:var(--soft) }
+.rule { display:grid; grid-template-columns:40px 1fr; gap:2px 11px; width:100%; text-align:left; border:0; border-top:1px solid var(--line); background:none; padding:13px 0; align-items:start }
+.rule .sw { width:38px; height:22px; border-radius:11px; background:var(--off); position:relative; transition:background .2s; grid-row:span 2 } .rule .sw::after { content:""; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; transition:left .2s }
+.rule[aria-checked=true] .sw { background:var(--agreed) } .rule[aria-checked=true] .sw::after { left:19px }
+.rule small { font-size:13.5px; color:var(--soft) } .rule small b { color:var(--off); font-weight:600 } .rule[aria-checked=false] small b { color:var(--agreed) } .rule.none { opacity:.62 }
+#reset { border:1px solid #98a29c; background:#fff; border-radius:6px; padding:7px 12px; margin-top:8px } #reset[hidden] { display:none }
+.none-here .answer { color:var(--soft) } .missing { font-size:18px; max-width:36em }
+@media (max-width:1080px) { body { grid-template-columns:270px minmax(0,1fr) } aside { grid-column:1/-1; border:solid var(--line); border-width:1px 0 0 } }
+@media (max-width:760px) { body { display:flex; flex-direction:column } nav { border:0; border-bottom:1px solid var(--line); padding-bottom:14px } nav, aside { padding-left:16px; padding-right:16px }
+  #list { display:flex; overflow-x:auto; margin:10px -16px 0; padding:2px 16px 8px } #list button { flex:0 0 200px; background:#fff; box-shadow:0 0 0 1px var(--line) } #list button[aria-current=true] { box-shadow:0 0 0 2px var(--ink) } main { padding:22px 16px 28px } }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important } }
+</style>
+</head>
+<body>
+<nav aria-label="Questions">
+  <h1>Ask the Numbers</h1>
+  <p class="soft">Fennel &amp; Flint is an invented cookware shop. Its data is as messy as a real one's: test orders, refunds, bots.</p>
+  <form><input aria-label="Your question" placeholder="Ask something else" required minlength="3" maxlength="300"><button>Ask</button></form>
+  <p id="say" role="status"></p>
+  <div id="list"></div>
+</nav>
+<main id="main" aria-live="polite"></main>
+<aside aria-label="What counts">
+  <h3>What counts</h3>
+  <p class="soft">Each rule changes the clean data under the same query. No model runs when you switch one.</p>
+  <div id="rules"></div>
+  <button id="reset" hidden>Turn all the rules back on</button>
+</aside>
+<div id="tip" aria-hidden="true"></div>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n };
+const get = async (url, body) => {
+  const r = await fetch(url, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => { throw new Error("The server is not answering. Is it still running?") });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That did not work. Try again.");
+  return data;
+};
+let start, on, current, turn = 0, bars = {};
+const say = text => { $("#say").textContent = text };
+
+function questions() {
+  $("#list").replaceChildren(...start.saved.map(q => {
+    const b = el("button", "", q.question); b.dataset.id = q.id; b.setAttribute("aria-current", q.id === current);
+    b.onclick = () => { say(""); open(q.id) }; return b }));
+}
+const mark = () => document.querySelectorAll("#list button").forEach(b => b.setAttribute("aria-current", b.dataset.id === current));
+
+async function open(id) {
+  if (id !== current) { on = new Set(Object.keys(start.rules)); bars = {}; $("#main").replaceChildren() }
+  current = id; mark();
+  const mine = ++turn;
+  try { const a = await get("/api/answer/" + id, { rules: [...on] }); if (mine === turn) draw(a) } catch (e) { if (mine === turn) say(e.message) }
+}
+
+function rules(a) {
+  const box = $("#rules");
+  if (!box.children.length) box.append(...Object.entries(start.rules).map(([id, text]) => {
+    const b = el("button", "rule"); b.dataset.id = id; b.setAttribute("role", "switch"); b.append(el("span", "sw"), el("span", "", text), el("small"));
+    b.onclick = () => { on.has(id) ? on.delete(id) : on.add(id); b.setAttribute("aria-checked", on.has(id)); open(current) }; return b }));
+  for (const b of box.children) {
+    const id = b.dataset.id, note = b.querySelector("small"), then = a.effects?.[id];
+    b.setAttribute("aria-checked", on.has(id)); b.disabled = !a.effects; b.classList.toggle("none", !then);
+    note.replaceChildren(...(then ? [(on.has(id) ? "Without it: " : "With it: "), el("b", "", then)] : [a.effects ? "Makes no difference here" : "Nothing to change"]));
+  }
+  $("#reset").hidden = on.size === Object.keys(start.rules).length;
+}
+$("#reset").onclick = () => { on = new Set(Object.keys(start.rules)); open(current); $(".rule").focus() };
+
+const month = v => /^\d{4}-\d\d$/.test(v) ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+v.slice(5) - 1] + " " + v.slice(2, 4) : v;
+function shape(a) {  // which column is the name and which is the figure
+  const t = a.table, first = t.rows[0] || [], name = first.findIndex(v => typeof v === "string"), nums = first.map((v, i) => typeof v === "number" ? i : -1).filter(i => i >= 0);
+  return name < 0 || !nums.length || t.rows.length < 2 || a.chart === "none" ? null : { name, fig: nums[nums.length - 1] };
+}
+function barChart(a, s, changed) {
+  let box = $(".bars"); if (!box) { box = el("div", "bars"); bars = {} }
+  const old = Object.fromEntries(a.agreed.map((r, i) => [a.agreed_names[i], r[s.fig]])), top = Math.max(...a.table.rows.map(r => r[s.fig]), ...Object.values(old), 0) || 1, seen = new Set();
+  a.table.rows.slice(0, 20).forEach((r, i) => {
+    const id = a.shown[i][s.name]; seen.add(id); let b = bars[id];
+    if (!b) { b = bars[id] = el("div", "bar"); const n = el("div", "name"), t = el("div", "track"); n.append(el("span", "", id), el("span")); t.append(el("div", "fill")); t.firstChild.style.width = 0; b.append(n, t); b.style.transform = `translateY(${i * 54}px)`; b.style.opacity = 0; box.append(b) }
+    b.querySelector(".name span:last-child").textContent = a.shown[i][s.fig];
+    b.querySelector(".tick")?.remove(); if (changed && old[id] != null) { const k = el("div", "tick"); k.style.left = 100 * Math.max(old[id], 0) / top + "%"; b.querySelector(".track").append(k) }
+    requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transform = `translateY(${i * 54}px)`; b.style.opacity = 1; b.querySelector(".fill").style.width = 100 * Math.max(r[s.fig], 0) / top + "%" }));
+  });
+  for (const id in bars) if (!seen.has(id)) { bars[id].remove(); delete bars[id] }
+  box.style.height = Math.min(a.table.rows.length, 20) * 54 + "px"; return box;
+}
+function lineChart(a, s, changed) {
+  const W = 760, H = 270, L = 4, R = 70, T = 16, B = 28, rows = a.table.rows, old = a.agreed, NS = "http://www.w3.org/2000/svg";
+  const top = Math.max(...rows.map(r => r[s.fig]), ...old.map(r => r[s.fig])) * 1.06 || 1, x = i => L + i * (W - L - R) / (rows.length - 1), y = v => T + (H - T - B) * (1 - v / top);
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "The table below has the same figures");
+  const add = (tag, o, text) => { const n = document.createElementNS(NS, tag); for (const k in o) n.setAttribute(k, o[k]); if (text != null) n.textContent = text; svg.append(n); return n };
+  const path = rs => rs.map((r, i) => `${i ? "L" : "M"}${x(i)} ${y(r[s.fig])}`).join("");
+  add("line", { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: "#c4cac4" });
+  if (changed && old.length === rows.length) add("path", { d: path(old), fill: "none", stroke: "#7d8882", "stroke-width": 2, "stroke-dasharray": "5 5" });
+  const color = changed ? "#b4540a" : "#1f7a55";
+  add("path", { d: path(rows), fill: "none", stroke: color, "stroke-width": 2.5, "stroke-linejoin": "round" });
+  const each = Math.ceil(rows.length / 12); rows.forEach((r, i) => i % each || add("text", { x: x(i), y: H - 6, "text-anchor": i ? "middle" : "start" }, month(r[s.name])));
+  const n = rows.length - 1; add("circle", { cx: x(n), cy: y(rows[n][s.fig]), r: 4.5, fill: color }); add("text", { x: x(n) + 10, y: y(rows[n][s.fig]) + 5, class: "end" }, a.shown[n][s.fig]);
+  const hair = add("line", { y1: T, y2: y(0), stroke: "#1d2421", opacity: 0 }), dot = add("circle", { r: 5, fill: color, stroke: "#fbfaf6", "stroke-width": 2, opacity: 0 }), tip = $("#tip");
+  svg.onpointermove = e => {
+    const b = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n, Math.round(((e.clientX - b.left) * W / b.width - L) / ((W - L - R) / n))));
+    hair.setAttribute("x1", x(i)); hair.setAttribute("x2", x(i)); hair.setAttribute("opacity", .25); dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(rows[i][s.fig])); dot.setAttribute("opacity", 1);
+    tip.textContent = `${a.shown[i][s.name]}\n${a.shown[i][s.fig]}`; tip.style.opacity = 1; tip.style.left = Math.min(e.clientX + 14, innerWidth - 120) + "px"; tip.style.top = e.clientY - 20 + "px" };
+  svg.onpointerleave = () => { hair.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); tip.style.opacity = 0 };
+  return svg;
+}
+
+function sentence(a) {  // the figures that code put in the blanks are the ones in colour
+  const p = el("p", "answer"); if (!a.parts.length) { p.textContent = a.warning; return p }
+  a.parts.forEach(x => p.append(x.data ? el("b", "", x.text) : x.text)); return p;
+}
+function draw(a) {
+  const main = $("#main"), all = on.size === Object.keys(start.rules).length, changed = !all && JSON.stringify(a.agreed) !== JSON.stringify(a.table?.rows), openNow = [...main.querySelectorAll("details")].map(d => d.open);
+  main.className = a.status === "not_in_data" ? "none-here" : changed ? "changed" : "";
+  rules(a);
+  if (a.status === "not_in_data") return main.replaceChildren(el("p", "asked", a.question), el("p", "answer", "The data cannot answer this."), el("p", "missing", a.missing));
+  const was = el("p", "was"); if (changed) was.append(el("span", "", `With every rule on: ${a.agreed_first}`));
+  const s = shape(a), out = [el("p", "asked", a.question), sentence(a), was];
+  if (s) {
+    const line = a.chart === "line";
+    if (changed) { const k = el("p", "key"), i = el("i", line ? "g" : "t"); k.append(i, "with every rule on"); out.push(k) }
+    out.push(line ? lineChart(a, s, changed) : barChart(a, s, changed));
+  }
+  if (a.assumptions.length) { const u = el("ul", "assumed"); u.append(...a.assumptions.map(x => el("li", "", x))); out.push(el("h3", "", all ? "What Claude assumed" : "What Claude assumed, with every rule on"), u) }
+  const d1 = el("details"), d2 = el("details"), t = el("table"), h = el("tr"), w = el("div", "wide");
+  a.table.columns.forEach(c => h.append(el("th", "", c.replace(/_(eur|pct|x)$/, (_, u) => ({ eur: ", €", pct: ", %", x: "" })[u]).replaceAll("_", " ")))); t.append(h, ...a.shown.map(r => { const tr = el("tr"); tr.append(...r.map(v => el("td", "", v))); return tr }));
+  w.append(t); d1.append(el("summary", "", "The query Claude wrote"), el("pre", "", a.sql)); d2.append(el("summary", "", a.table.cut ? "The first 200 rows" : "The table"), w);
+  [d1, d2].forEach((d, i) => d.open = !!openNow[i]);
+  main.replaceChildren(...out, d1, d2);
+}
+
+$("form").onsubmit = async e => {
+  e.preventDefault(); const input = $("form input"), b = $("form button"); if (b.disabled) return;
+  b.disabled = true; b.textContent = "Asking Claude"; say("");
+  try { const q = await get("/api/ask", { question: input.value.trim() }); start.saved.unshift(q); input.value = ""; await open(q.id); questions() } catch (err) { say(err.message) }
+  b.disabled = false; b.textContent = "Ask";
+};
+get("/api/start").then(s => { start = s; on = new Set(Object.keys(s.rules)); questions(); open(s.saved[0].id) }).catch(e => say(e.message));
+</script>
+</body>
+</html>

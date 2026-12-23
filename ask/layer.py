@@ -100,7 +100,7 @@ def _only_reads(action, first, second, *_):
     return sqlite3.SQLITE_OK if action in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_RECURSIVE) else sqlite3.SQLITE_DENY
 
 
-@lru_cache(maxsize=8)
+@lru_cache(maxsize=32)  # one for each combination of the five rules
 def _clean(on: frozenset[str]) -> tuple[sqlite3.Connection, threading.Lock]:
     """The clean tables for one set of rules, in memory, with the raw data detached."""
     db = sqlite3.connect(":memory:", check_same_thread=False)

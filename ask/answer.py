@@ -5,6 +5,7 @@ on the screen comes from the database. A figure that Claude types itself is caug
 """
 import os
 import re
+from calendar import month_name
 from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError
@@ -54,7 +55,8 @@ def show(name: str, value) -> str:
     if value is None:
         return "nothing"
     if isinstance(value, str):
-        return value
+        when = re.fullmatch(r"(\d{4})-(0[1-9]|1[0-2])(?:-(\d\d))?", value)
+        return f"{(when[3] or '').lstrip('0')} {month_name[int(when[2])]} {when[1]}".strip() if when else value
     if name.endswith("_eur"):
         return f"-€{-value:,.0f}" if value < 0 else f"€{value:,.0f}" if value >= 1000 else f"€{value:,.2f}"
     if name.endswith("_pct"):
@@ -71,21 +73,27 @@ def typed_figures(sentence: str, question: str) -> list[str]:
             if n.rstrip(".,") not in re.findall(r"\d+(?:[.,]\d+)*", question) and not re.fullmatch(r"202[56][.,]?", n)]
 
 
-def fill(sentence: str, table: dict) -> str:
-    """Put the figures in the blanks. Raises BadQuery when a blank has no value."""
-    def value(m):
+UNIT = re.compile(r"(_eur(?:@\d+)?\})\s*(?:euros?|EUR|€)(?!\w)|(_pct(?:@\d+)?\})\s*(?:%|per ?cent(?!\w))")
+
+
+def fill(sentence: str, table: dict) -> list[dict]:
+    """The sentence in parts, with the figures of the result in the blanks. Raises BadQuery when a blank has no value."""
+    sentence = UNIT.sub(lambda m: m[1] or m[2], sentence)  # show() already adds the unit
+    parts, end = [], 0
+    for m in BLANK.finditer(sentence):
         row = int(m[2] or 1) - 1
         if m[1] not in table["columns"] or not 0 <= row < len(table["rows"]):
             raise BadQuery(f"The sentence asks for {m[0]}, and the result does not have it.")
-        return show(m[1], table["rows"][row][table["columns"].index(m[1])])
-    unit = re.compile(r"(_eur(?:@\d+)?\})\s*(?:euros?|EUR|€)(?!\w)|(_pct(?:@\d+)?\})\s*(?:%|per ?cent(?!\w))")  # show() adds the unit
-    return BLANK.sub(value, unit.sub(lambda m: m[1] or m[2], sentence))
+        parts += [{"text": sentence[end:m.start()], "data": False},
+                  {"text": show(m[1], table["rows"][row][table["columns"].index(m[1])]), "data": True}]
+        end = m.end()
+    return [p for p in parts + [{"text": sentence[end:], "data": False}] if p["text"]]
 
 
 def carry_out(plan: Plan, question: str, on=None) -> dict:
     """Run the plan with a set of rules. No model is involved, so switching a rule is instant."""
     out = {"question": question, "status": plan.status, "chart": plan.chart, "sql": plan.sql, "assumptions": plan.assumptions,
-           "missing": plan.missing, "sentence": "", "table": None, "warning": ""}
+           "missing": plan.missing, "sentence": "", "parts": [], "table": None, "warning": ""}
     if plan.status == "not_in_data":
         return out
     table = run(plan.sql, on)
@@ -95,7 +103,8 @@ def carry_out(plan: Plan, question: str, on=None) -> dict:
     elif typed := typed_figures(plan.sentence, question):
         out["warning"] = f"Claude typed a figure itself ({', '.join(typed)}), so its sentence is not shown. The table comes from the data."
     else:
-        out["sentence"] = fill(plan.sentence, table)
+        out["parts"] = fill(plan.sentence, table)
+        out["sentence"] = "".join(p["text"] for p in out["parts"])
     return out
 
 
