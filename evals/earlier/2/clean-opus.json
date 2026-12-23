@@ -1,0 +1,445 @@
+{
+ "q01": {
+  "status": "answered",
+  "sql": "SELECT ROUND(SUM(revenue), 2) AS revenue_eur FROM orders WHERE month = '2026-10'",
+  "sentence": "Revenue in October 2026 was {revenue_eur}.",
+  "chart": "none",
+  "assumptions": [
+   "Revenue is goods without VAT or shipping, minus refunds"
+  ],
+  "missing": ""
+ },
+ "q02": {
+  "status": "answered",
+  "sql": "WITH v AS (SELECT month, COUNT(*) AS visits FROM sessions WHERE month LIKE '2026-%' GROUP BY month), o AS (SELECT month, COUNT(*) AS n FROM orders WHERE session_id IS NOT NULL AND month LIKE '2026-%' GROUP BY month) SELECT v.month AS month, ROUND(100.0 * COALESCE(o.n, 0) / v.visits, 1) AS conversion_rate_pct FROM v LEFT JOIN o ON o.month = v.month ORDER BY v.month",
+  "sentence": "The conversion rate was {conversion_rate_pct} in {month} and {conversion_rate_pct@11} in {month@11}, the latest month.",
+  "chart": "line",
+  "assumptions": [
+   "Only recorded visits and the orders tied to them, from visitors who accepted cookies",
+   "Visits were not recorded from 10 to 13 March 2026, so March covers its other days",
+   "2026 runs up to 30 November"
+  ],
+  "missing": ""
+ },
+ "q03": {
+  "status": "answered",
+  "sql": "WITH s AS (SELECT campaign, SUM(spend) AS spend FROM ad_spend GROUP BY campaign), o AS (SELECT campaign, SUM(revenue) AS revenue FROM orders WHERE campaign IS NOT NULL GROUP BY campaign) SELECT s.campaign AS campaign, ROUND(COALESCE(o.revenue, 0) / s.spend, 2) AS roas_x FROM s LEFT JOIN o ON o.campaign = s.campaign WHERE s.spend > 0 ORDER BY COALESCE(o.revenue, 0) / s.spend DESC LIMIT 1",
+  "sentence": "The campaign with the best return on ad spend is {campaign}, with a ROAS of {roas_x}.",
+  "chart": "none",
+  "assumptions": [
+   "All data, from January 2025 to November 2026",
+   "Only campaigns with recorded ad spend",
+   "Orders whose visit was not recorded (about one in four) cannot be credited to a campaign, so the real return is probably higher",
+   "Revenue of November 2026 will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q04": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "The data has no Instagram followers, only the visits, orders and ad spend of the shop."
+ },
+ "q05": {
+  "status": "answered",
+  "sql": "SELECT ROUND(SUM(revenue), 2) AS revenue_eur FROM orders WHERE month LIKE '2025-%'",
+  "sentence": "We sold {revenue_eur} in 2025.",
+  "chart": "none",
+  "assumptions": [
+   "Sales are revenue: goods without VAT or shipping, minus refunds"
+  ],
+  "missing": ""
+ },
+ "q06": {
+  "status": "answered",
+  "sql": "SELECT COUNT(*) AS orders FROM orders WHERE month = '2026-11'",
+  "sentence": "We got {orders} orders in November 2026.",
+  "chart": "none",
+  "assumptions": [
+   "Orders refunded later still count as orders",
+   "Late refunds will still lower the revenue and margin of November 2026, but not this count"
+  ],
+  "missing": ""
+ },
+ "q07": {
+  "status": "answered",
+  "sql": "SELECT ROUND(1.0 * SUM(revenue) / COUNT(*), 2) AS average_order_value_eur FROM orders WHERE month LIKE '2026-%'",
+  "sentence": "The average order value in 2026 is {average_order_value_eur}.",
+  "chart": "none",
+  "assumptions": [
+   "2026 runs up to 30 November",
+   "Without VAT or shipping, and after refunds",
+   "Revenue of November 2026 will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q08": {
+  "status": "answered",
+  "sql": "SELECT month, ROUND(SUM(revenue), 2) AS revenue_eur FROM orders WHERE month LIKE '2026-%' GROUP BY month ORDER BY month",
+  "sentence": "Monthly revenue was {revenue_eur} in {month} and {revenue_eur@11} in {month@11}, the latest month.",
+  "chart": "line",
+  "assumptions": [
+   "2026 runs up to 30 November",
+   "Revenue of November 2026 will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q09": {
+  "status": "answered",
+  "sql": "SELECT country, ROUND(SUM(revenue), 2) AS revenue_eur FROM orders GROUP BY country ORDER BY SUM(revenue) DESC LIMIT 1",
+  "sentence": "The country that brings in the most revenue is {country}, with {revenue_eur}.",
+  "chart": "none",
+  "assumptions": [
+   "All data, from January 2025 to November 2026",
+   "Revenue of November 2026 will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q10": {
+  "status": "answered",
+  "sql": "SELECT product, ROUND(SUM(revenue), 2) AS revenue_eur FROM order_lines WHERE month LIKE '2026-%' GROUP BY product ORDER BY SUM(revenue) DESC LIMIT 3",
+  "sentence": "The top 3 products by revenue in 2026 are {product} with {revenue_eur}, {product@2} with {revenue_eur@2} and {product@3} with {revenue_eur@3}.",
+  "chart": "bar",
+  "assumptions": [
+   "2026 runs up to 30 November",
+   "Revenue of November 2026 will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q11": {
+  "status": "answered",
+  "sql": "SELECT ROUND(100.0 * (SELECT COUNT(*) FROM orders WHERE session_id IS NOT NULL) / (SELECT COUNT(*) FROM sessions), 1) AS conversion_rate_pct",
+  "sentence": "The overall conversion rate is {conversion_rate_pct}.",
+  "chart": "none",
+  "assumptions": [
+   "All data, from January 2025 to November 2026",
+   "Only recorded visits and the orders tied to them, from visitors who accepted cookies",
+   "Visits were not recorded from 10 to 13 March 2026, so those days are left out"
+  ],
+  "missing": ""
+ },
+ "q12": {
+  "status": "answered",
+  "sql": "WITH v AS (SELECT LOWER(device) AS device, COUNT(*) AS visits FROM sessions WHERE LOWER(device) IN ('desktop', 'mobile') GROUP BY LOWER(device)), o AS (SELECT LOWER(device) AS device, COUNT(*) AS n FROM orders WHERE session_id IS NOT NULL AND LOWER(device) IN ('desktop', 'mobile') GROUP BY LOWER(device)) SELECT v.device AS device, ROUND(100.0 * COALESCE(o.n, 0) / v.visits, 1) AS conversion_rate_pct FROM v LEFT JOIN o ON o.device = v.device ORDER BY 1.0 * COALESCE(o.n, 0) / v.visits DESC",
+  "sentence": "We convert better on {device}, at {conversion_rate_pct}, than on {device@2}, at {conversion_rate_pct@2}.",
+  "chart": "bar",
+  "assumptions": [
+   "All data, from January 2025 to November 2026",
+   "Only recorded visits and the orders tied to them, from visitors who accepted cookies",
+   "Visits were not recorded from 10 to 13 March 2026, so those days are left out"
+  ],
+  "missing": ""
+ },
+ "q13": {
+  "status": "answered",
+  "sql": "SELECT ROUND(1.0 * (SELECT SUM(revenue) FROM orders WHERE channel = 'Paid social') / (SELECT SUM(spend) FROM ad_spend WHERE channel = 'Paid social'), 2) AS roas_x",
+  "sentence": "Meta campaigns had a ROAS of {roas_x}, which is the euros of revenue we got back for every euro spent.",
+  "chart": "none",
+  "assumptions": [
+   "All data, from January 2025 to November 2026",
+   "Meta is the Paid social channel (Instagram and Facebook)",
+   "What we got back is revenue, not margin",
+   "Orders whose visit was not recorded (about one in four) cannot be credited to Meta, so the real return is probably higher",
+   "Revenue of November 2026 will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q14": {
+  "status": "answered",
+  "sql": "WITH s AS (SELECT channel, SUM(spend) AS spend FROM ad_spend WHERE month LIKE '2026-%' AND channel IN ('Paid search', 'Paid social') GROUP BY channel), o AS (SELECT channel, SUM(revenue) AS revenue FROM orders WHERE month LIKE '2026-%' AND channel IN ('Paid search', 'Paid social') GROUP BY channel) SELECT s.channel AS channel, ROUND(1.0 * COALESCE(o.revenue, 0) / s.spend, 2) AS roas_x FROM s LEFT JOIN o ON o.channel = s.channel ORDER BY 1.0 * COALESCE(o.revenue, 0) / s.spend DESC",
+  "sentence": "In 2026, {channel} had the higher ROAS, {roas_x}, against {roas_x@2} for {channel@2}.",
+  "chart": "bar",
+  "assumptions": [
+   "2026 runs up to 30 November",
+   "Orders whose visit was not recorded (about one in four, and all from 10 to 13 March 2026) cannot be credited to a channel, so the real returns are probably higher",
+   "Revenue of November 2026 will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q15": {
+  "status": "answered",
+  "sql": "WITH s AS (SELECT SUM(spend) AS spend FROM ad_spend WHERE campaign = 'spring-knives'), o AS (SELECT COALESCE(SUM(revenue), 0) AS revenue, COALESCE(SUM(margin), 0) AS margin FROM orders WHERE campaign = 'spring-knives') SELECT 'spring-knives' AS campaign, ROUND(s.spend, 2) AS spend_eur, ROUND(o.revenue, 2) AS revenue_eur, ROUND(1.0 * o.revenue / s.spend, 2) AS roas_x, ROUND(o.margin, 2) AS margin_eur, CASE WHEN o.margin > s.spend THEN 'worth it' ELSE 'not worth it' END AS verdict FROM s CROSS JOIN o",
+  "sentence": "The spring knives campaign was {verdict}: it cost {spend_eur} and brought in {revenue_eur} of revenue, a ROAS of {roas_x}, and its orders left {margin_eur} of gross margin to set against that spend.",
+  "chart": "none",
+  "assumptions": [
+   "Worth it means that the gross margin of its orders is more than its spend, so the margin is shown too",
+   "Every day the campaign has in the data",
+   "Orders whose visit was not recorded (about one in four) cannot be credited to the campaign, so its real result is probably better"
+  ],
+  "missing": ""
+ },
+ "q16": {
+  "status": "answered",
+  "sql": "WITH l AS (SELECT category, SUM(revenue_before_refunds) AS sold FROM order_lines GROUP BY category), r AS (SELECT category, SUM(amount) AS refunded FROM refunds GROUP BY category) SELECT l.category AS category, ROUND(100.0 * COALESCE(r.refunded, 0) / l.sold, 1) AS refund_rate_pct FROM l LEFT JOIN r ON r.category = l.category ORDER BY 1.0 * COALESCE(r.refunded, 0) / l.sold DESC LIMIT 1",
+  "sentence": "The category returned the most relative to what we sell is {category}, with a refund rate of {refund_rate_pct}.",
+  "chart": "none",
+  "assumptions": [
+   "Measured in money: refunded amount against revenue before refunds",
+   "All data, from January 2025 to November 2026",
+   "Refunds for November 2026 orders are still arriving, so rates can still go up a little"
+  ],
+  "missing": ""
+ },
+ "q17": {
+  "status": "answered",
+  "sql": "SELECT ROUND(100.0 * (SELECT SUM(amount) FROM refunds) / (SELECT SUM(revenue_before_refunds) FROM orders), 1) AS refund_rate_pct",
+  "sentence": "The refund rate for the whole shop is {refund_rate_pct} of revenue before refunds.",
+  "chart": "none",
+  "assumptions": [
+   "Measured in money, not in number of orders",
+   "All data, from January 2025 to November 2026",
+   "Refunds for November 2026 orders are still arriving, so the rate can still go up a little"
+  ],
+  "missing": ""
+ },
+ "q18": {
+  "status": "answered",
+  "sql": "SELECT reason, ROUND(SUM(amount), 2) AS refunded_eur FROM refunds GROUP BY reason ORDER BY SUM(amount) DESC",
+  "sentence": "The reason behind the most refunded money is {reason}, with {refunded_eur}, followed by {reason@2}, with {refunded_eur@2}.",
+  "chart": "bar",
+  "assumptions": [
+   "All data, from January 2025 to November 2026",
+   "Amounts without VAT",
+   "Refunds for November 2026 orders are still arriving"
+  ],
+  "missing": ""
+ },
+ "q19": {
+  "status": "answered",
+  "sql": "SELECT COUNT(*) AS new_customers FROM orders WHERE is_first_order = 1 AND month LIKE '2026-%'",
+  "sentence": "We won {new_customers} new customers in 2026.",
+  "chart": "none",
+  "assumptions": [
+   "New means a first order since the data starts on 1 January 2025; anyone who last bought before then counts as new",
+   "2026 runs up to 30 November"
+  ],
+  "missing": ""
+ },
+ "q20": {
+  "status": "answered",
+  "sql": "SELECT COUNT(DISTINCT customer_id) AS returning_customers FROM orders WHERE is_first_order = 0",
+  "sentence": "{returning_customers} customers have come back to buy again.",
+  "chart": "none",
+  "assumptions": [
+   "Counts customers with at least one order after their first since the data starts on 1 January 2025"
+  ],
+  "missing": ""
+ },
+ "q21": {
+  "status": "answered",
+  "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN is_first_order = 1 THEN revenue ELSE 0 END) / SUM(revenue), 1) AS first_order_share_pct FROM orders WHERE month LIKE '2026-%'",
+  "sentence": "First orders brought in {first_order_share_pct} of 2026 revenue.",
+  "chart": "none",
+  "assumptions": [
+   "First means a customer's first order since the data starts on 1 January 2025",
+   "2026 runs up to 30 November",
+   "Revenue of November 2026 will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q22": {
+  "status": "answered",
+  "sql": "SELECT SUBSTR(day, 1, 4) AS year, ROUND(SUM(revenue), 2) AS revenue_eur FROM orders WHERE day BETWEEN '2025-11-24' AND '2025-11-30' OR day BETWEEN '2026-11-24' AND '2026-11-30' GROUP BY SUBSTR(day, 1, 4) ORDER BY year",
+  "sentence": "Black Friday week (24 to 30 November) brought in {revenue_eur@2} in {year@2}, against {revenue_eur} in {year}.",
+  "chart": "bar",
+  "assumptions": [
+   "The same dates, 24 to 30 November, in both years",
+   "Revenue of November 2026 will still go down as refunds arrive, while 2025 is final, so the comparison flatters 2026 a little"
+  ],
+  "missing": ""
+ },
+ "q23": {
+  "status": "answered",
+  "sql": "SELECT COUNT(*) AS visits FROM sessions WHERE month = '2026-08'",
+  "sentence": "We had {visits} recorded visits in August 2026.",
+  "chart": "none",
+  "assumptions": [
+   "Only visits by people who accepted cookies, so the real number is higher"
+  ],
+  "missing": ""
+ },
+ "q24": {
+  "status": "answered",
+  "sql": "SELECT month, COUNT(*) AS visits FROM sessions WHERE month LIKE '2026-%' GROUP BY month ORDER BY COUNT(*) DESC LIMIT 1",
+  "sentence": "The month of 2026 with the most visits was {month}, with {visits} recorded visits.",
+  "chart": "none",
+  "assumptions": [
+   "Only visits by people who accepted cookies",
+   "Visits were not recorded from 10 to 13 March 2026, so March is undercounted",
+   "2026 runs up to 30 November"
+  ],
+  "missing": ""
+ },
+ "q25": {
+  "status": "answered",
+  "sql": "SELECT ROUND(100.0 * SUM(added_to_cart) / COUNT(*), 1) AS added_to_cart_pct FROM sessions",
+  "sentence": "{added_to_cart_pct} of visits add something to the cart.",
+  "chart": "none",
+  "assumptions": [
+   "All data, from January 2025 to November 2026",
+   "Only visits by people who accepted cookies",
+   "Visits were not recorded from 10 to 13 March 2026, so those days are left out"
+  ],
+  "missing": ""
+ },
+ "q26": {
+  "status": "answered",
+  "sql": "SELECT ROUND(SUM(margin), 2) AS margin_eur FROM order_lines WHERE LOWER(category) LIKE '%kni%' AND month LIKE '2026-%'",
+  "sentence": "Knives made {margin_eur} of gross margin in 2026.",
+  "chart": "none",
+  "assumptions": [
+   "Knives are the whole knives category",
+   "Gross margin is after refunds and before advertising",
+   "2026 runs up to 30 November",
+   "Margin of November 2026 will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q27": {
+  "status": "answered",
+  "sql": "SELECT product, ROUND(SUM(margin), 2) AS margin_eur FROM order_lines GROUP BY product ORDER BY SUM(margin) ASC LIMIT 1",
+  "sentence": "The product that leaves us the least gross margin in total is {product}, with {margin_eur}.",
+  "chart": "none",
+  "assumptions": [
+   "All data, from January 2025 to November 2026",
+   "Total euros, not margin per unit or as a percentage",
+   "Gross margin is after refunds and before advertising",
+   "Margin of November 2026 will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q28": {
+  "status": "answered",
+  "sql": "SELECT ROUND(SUM(revenue), 2) AS revenue_without_visit_eur FROM orders WHERE session_id IS NULL",
+  "sentence": "{revenue_without_visit_eur} of revenue comes from orders we cannot tie to a visit.",
+  "chart": "none",
+  "assumptions": [
+   "All data, from January 2025 to November 2026",
+   "Includes the orders of 10 to 13 March 2026, when no visits were recorded",
+   "Revenue of November 2026 will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q29": {
+  "status": "answered",
+  "sql": "SELECT ROUND(COALESCE(SUM(revenue), 0), 2) AS email_revenue_eur FROM orders WHERE channel = 'Email' AND month BETWEEN '2026-01' AND '2026-06'",
+  "sentence": "Email brought in {email_revenue_eur} of revenue in the first half of 2026.",
+  "chart": "none",
+  "assumptions": [
+   "January to June 2026",
+   "Only orders tied to a recorded visit; about one in four has no known channel, so the real figure is probably higher",
+   "Visits were not recorded from 10 to 13 March 2026, so no email revenue is credited on those days"
+  ],
+  "missing": ""
+ },
+ "q30": {
+  "status": "answered",
+  "sql": "SELECT day, ROUND(SUM(revenue), 2) AS revenue_eur FROM orders GROUP BY day ORDER BY SUM(revenue) DESC LIMIT 1",
+  "sentence": "The best day ever for revenue was {day}, with {revenue_eur}.",
+  "chart": "none",
+  "assumptions": [
+   "Ever means since the data starts on 1 January 2025",
+   "Revenue is after refunds, counted on the day of the order",
+   "Revenue of November 2026 will still go down as refunds arrive"
+  ],
+  "missing": ""
+ },
+ "q31": {
+  "status": "answered",
+  "sql": "SELECT campaign, ROUND(SUM(spend), 2) AS spend_eur FROM ad_spend WHERE month LIKE '2026-%' GROUP BY campaign ORDER BY SUM(spend) DESC",
+  "sentence": "The campaign we spent the most on in 2026 was {campaign}, with {spend_eur}, followed by {campaign@2}, with {spend_eur@2}.",
+  "chart": "bar",
+  "assumptions": [
+   "2026 runs up to 30 November",
+   "Only campaigns with recorded ad spend"
+  ],
+  "missing": ""
+ },
+ "q32": {
+  "status": "answered",
+  "sql": "SELECT COUNT(*) AS orders FROM orders WHERE UPPER(coupon) = 'HELLO10'",
+  "sentence": "{orders} orders used the welcome code HELLO10.",
+  "chart": "none",
+  "assumptions": [
+   "All data, from January 2025 to November 2026"
+  ],
+  "missing": ""
+ },
+ "q33": {
+  "status": "answered",
+  "sql": "SELECT ROUND(100.0 * (SUM(CASE WHEN month BETWEEN '2026-07' AND '2026-09' THEN revenue ELSE 0 END) / SUM(CASE WHEN month BETWEEN '2025-07' AND '2025-09' THEN revenue ELSE 0 END) - 1), 1) AS revenue_change_pct FROM orders WHERE month BETWEEN '2025-07' AND '2025-09' OR month BETWEEN '2026-07' AND '2026-09'",
+  "sentence": "The change in revenue from the third quarter of 2025 to the third quarter of 2026 was {revenue_change_pct}.",
+  "chart": "none",
+  "assumptions": [
+   "Third quarter is July to September",
+   "A negative figure means that revenue went down"
+  ],
+  "missing": ""
+ },
+ "q34": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "Visits were not recorded from 10 to 13 March 2026, because an update of the cookie banner blocked all tracking, so there is no conversion rate for those days."
+ },
+ "q35": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "Visits were not recorded on 12 March 2026: an update of the cookie banner blocked all tracking from 10 to 13 March 2026."
+ },
+ "q36": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "The data has gross margin and ad spend, but not the other costs needed for net profit, such as salaries, rent, delivery costs, payment fees and taxes."
+ },
+ "q37": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "The data has no customer reviews."
+ },
+ "q38": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "The data has no customer ages or dates of birth."
+ },
+ "q39": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "The data ends on 30 November 2026 and has no forecast for December 2026."
+ },
+ "q40": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "The data has units sold, but no stock levels."
+ },
+ "q41": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "Visits by people who refused cookies are not recorded, so there is no total number of visits to divide by."
+ }
+}

@@ -8,7 +8,7 @@ import json
 import sys
 from pathlib import Path
 
-from ask.answer import RULES_FOR_CLAUDE, Plan, ask, fill, typed_figures
+from ask.answer import RULES_FOR_CLAUDE, Plan, ask, fill, typed_figures, typed_verdicts
 from ask.layer import DEFINITIONS, BadQuery, run
 
 from .raw import ARMS, run_raw
@@ -82,7 +82,7 @@ def grade(way: str, name: str, which: str = "test") -> dict:
             sentences[1] += 1
             try:
                 fill(plan.sentence, runner(plan.sql))
-                sentences[0] += not typed_figures(plan.sentence, q["question"])
+                sentences[0] += not (typed_figures(plan.sentence, q["question"]) or typed_verdicts(plan.sentence))
             except BadQuery:
                 pass
     total = {k: sum(v for (kind, _), v in count.items() if kind == k) for k in ("data", "none")}
@@ -98,19 +98,19 @@ def main(argv: list[str]):
         folder.mkdir(parents=True, exist_ok=True)
         for way, text in WAYS.items():
             (folder / f"{way}.md").write_text(f"{text}\n\nJSON schema of each answer:\n{json.dumps(Plan.model_json_schema())}", encoding="utf-8")
-        (folder / "questions.md").write_text("\n".join(f"{q['id']}: {q['question']}" for q in questions() if q["set"] != "fresh"), encoding="utf-8")
+        (folder / "questions.md").write_text("\n".join(f"{q['id']}: {q['question']}" for q in questions() if q["set"] in ("build", "test")), encoding="utf-8")
         (folder / "fresh.md").write_text("\n".join(f"{q['id']}: {q['question']}" for q in questions() if q["set"] == "fresh"), encoding="utf-8")
     elif command == "api":
         RESULTS.mkdir(exist_ok=True)
         done = {q["id"]: ask(q["question"])[0].model_dump() for q in questions()}
-        for name in (names[0], f"{names[0]}-fresh"):
+        for name in (names[0], f"{names[0]}-fresh", f"{names[0]}-last"):
             (RESULTS / f"clean-{name}.json").write_text(json.dumps(done, indent=1, ensure_ascii=False), encoding="utf-8")
     elif command == "grade":
         for path in sorted(RESULTS.glob("*.json")):
             way, name = path.stem.split("-", 1)
             if names and path.stem not in names:
                 continue
-            which = "fresh" if name.endswith("-fresh") else "test"
+            which = next((s for s in ("fresh", "last") if name.endswith(f"-{s}")), "test")
             g = grade(way, name, which)
             print(f"\n{way:8} {name:13} right {g['right'][0]}/{g['right'][1]}  wrong {g['wrong']}  refused {g['refused']}  "
                   f"failed {g['failed']}  admits it is not there {g['admits'][0]}/{g['admits'][1]}  sentences shown {g['sentences'][0]}/{g['sentences'][1]}")

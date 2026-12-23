@@ -23,8 +23,9 @@ runs it and fills in your sentence.
 - Name every column in plain lower case, ending in _eur for money, _pct for percentages from 0 to 100 and _x for ratios such as
   ROAS. Counts have no ending. Round money and ratios to 2 decimals and percentages to 1.
 - sentence: the answer in one plain sentence, with a blank for every figure and every name that comes from the data. {column}
-  is that column in the first row, and {column@2} in the second. Never type a figure, a winner or a direction such as "rose"
-  yourself: you do not know the result. Only the figures and dates in the question can be typed.
+  is that column in the first row, and {column@2} in the second. Never type a figure, a winner, a direction such as "rose"
+  or a verdict such as "worth it" yourself: you do not know the result. When the answer is a verdict, let the query return it as a
+  text column, with CASE, and put it in a blank. Only the figures and dates in the question can be typed.
 - chart: "line" for a trend over time, "bar" for comparing items, "none" for one figure.
 - assumptions: each choice you made that a reader might not expect, in a few words. An empty list if there is none.
 - If the data cannot answer the question, set status to "not_in_data", leave sql and sentence empty, and say in missing what is
@@ -73,6 +74,12 @@ def typed_figures(sentence: str, question: str) -> list[str]:
             if n.rstrip(".,") not in re.findall(r"\d+(?:[.,]\d+)*", question)]
 
 
+def typed_verdicts(sentence: str) -> list[str]:
+    """The commonest ways of typing a result in words. It can only catch the words that are on this list."""
+    words = r"\b(?:rose|fell|grew|dropped|increased|decreased|declined|doubled|halved|(?:was |is |not |wasn't )*worth it)\b"
+    return re.findall(words, BLANK.sub(" ", sentence), re.I)
+
+
 UNIT = re.compile(r"(_eur(?:@\d+)?\})\s*(?:euros?|EUR|€)(?!\w)|(_pct(?:@\d+)?\})\s*(?:%|per ?cent(?!\w))")
 
 
@@ -100,8 +107,8 @@ def carry_out(plan: Plan, question: str, on=None) -> dict:
     out["table"] = table
     if not table["rows"]:
         out["warning"] = "The query found nothing."
-    elif typed := typed_figures(plan.sentence, question):
-        out["warning"] = f"Claude typed a figure itself ({', '.join(typed)}), so its sentence is not shown. The table comes from the data."
+    elif typed := typed_figures(plan.sentence, question) + typed_verdicts(plan.sentence):
+        out["warning"] = f"Claude typed a result itself ({', '.join(typed)}), so its sentence is not shown. The table comes from the data."
     else:
         out["parts"] = fill(plan.sentence, table)
         out["sentence"] = "".join(p["text"] for p in out["parts"])

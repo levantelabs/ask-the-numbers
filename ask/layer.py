@@ -43,6 +43,9 @@ Channels: Organic search, Direct, Paid search, Paid social, Email, Referral. Pai
 (Instagram and Facebook).
 Campaigns: brand and pans-generic (Paid search), everyday-pans and spring-knives (Paid social), weekly (Email).
 
+Categories: Boards, Knives, Pans, Pots, Textiles, Tools. Devices: desktop, mobile, tablet. Coupons: HELLO10 (welcome), BF20 (Black
+Friday). Reasons for refunds: Arrived late, Changed my mind, Damaged, Not as described.
+
 Definitions:
 - Average order value = revenue / orders.
 - Conversion rate = orders with a session_id / sessions. Never use orders without a session here.
