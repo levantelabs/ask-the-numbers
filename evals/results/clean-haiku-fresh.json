@@ -1,0 +1,116 @@
+{
+ "q42": {
+  "status": "answered",
+  "sql": "SELECT ROUND(SUM(revenue), 2) AS revenue_eur FROM orders WHERE day IN ('2026-03-11', '2026-03-12')",
+  "sentence": "Revenue on 11 and 12 March 2026 together was {revenue_eur} euros.",
+  "chart": "none",
+  "assumptions": [
+   "Orders and revenue are complete on these days; the tracking gap only affects visits"
+  ],
+  "missing": ""
+ },
+ "q43": {
+  "status": "answered",
+  "sql": "SELECT ROUND(r.revenue / s.spend, 2) AS roas_x FROM (SELECT SUM(revenue) AS revenue FROM orders WHERE channel = 'Paid search' AND month LIKE '2025-%') r, (SELECT SUM(spend) AS spend FROM ad_spend WHERE channel = 'Paid search' AND month LIKE '2025-%') s",
+  "sentence": "Google Ads returned {roas_x} euros of revenue for every euro spent in 2025.",
+  "chart": "none",
+  "assumptions": [
+   "Google Ads is the Paid search channel; revenue is that of the orders that came from it"
+  ],
+  "missing": ""
+ },
+ "q44": {
+  "status": "answered",
+  "sql": "SELECT ROUND(SUM(spend), 2) AS spend_eur FROM ad_spend WHERE channel = 'Paid social'",
+  "sentence": "We have paid Meta {spend_eur} euros in total for ads.",
+  "chart": "none",
+  "assumptions": [
+   "Meta is the Paid social channel; whole period 2025 to 2026"
+  ],
+  "missing": ""
+ },
+ "q45": {
+  "status": "answered",
+  "sql": "WITH o AS (SELECT channel, COUNT(*) AS buyers FROM orders WHERE session_id IS NOT NULL GROUP BY channel), s AS (SELECT channel, COUNT(*) AS visits FROM sessions GROUP BY channel) SELECT s.channel, ROUND(100.0 * o.buyers / s.visits, 1) AS conversion_pct FROM s JOIN o ON o.channel = s.channel ORDER BY conversion_pct DESC LIMIT 1",
+  "sentence": "{channel} converts best, at {conversion_pct} percent of its recorded visits.",
+  "chart": "none",
+  "assumptions": [
+   "Conversion is orders with a session divided by recorded visits, by channel, over the whole period",
+   "Visitors who refused cookies are not in the data"
+  ],
+  "missing": ""
+ },
+ "q46": {
+  "status": "answered",
+  "sql": "SELECT SUM(quantity) AS units FROM order_lines WHERE month LIKE '2026-%' AND (lower(category) LIKE '%pan%' OR lower(product) LIKE '%pan%')",
+  "sentence": "We sold {units} pans in 2026.",
+  "chart": "none",
+  "assumptions": [
+   "Pans are the order lines whose category or product name contains pan",
+   "Counts units (quantity), not orders"
+  ],
+  "missing": ""
+ },
+ "q47": {
+  "status": "answered",
+  "sql": "SELECT country, ROUND(SUM(revenue) / COUNT(*), 2) AS average_order_value_eur FROM orders GROUP BY country ORDER BY average_order_value_eur DESC",
+  "sentence": "Average order value is {average_order_value_eur} euros in {country} and {average_order_value_eur@2} euros in {country@2}; the chart lists all four countries.",
+  "chart": "bar",
+  "assumptions": [
+   "All time, 2025 to 2026; revenue is after refunds"
+  ],
+  "missing": ""
+ },
+ "q48": {
+  "status": "answered",
+  "sql": "SELECT ROUND(SUM(amount), 2) AS refunded_eur FROM refunds WHERE month LIKE '2026-%' AND lower(reason) LIKE '%damag%'",
+  "sentence": "We gave back {refunded_eur} euros for damaged products bought in 2026.",
+  "chart": "none",
+  "assumptions": [
+   "Refunds are for orders placed in 2026; a refund counts as damage when its reason mentions damage"
+  ],
+  "missing": ""
+ },
+ "q49": {
+  "status": "answered",
+  "sql": "SELECT ROUND(100.0 * (SUM(revenue) - SUM(cost)) / SUM(revenue), 1) AS margin_pct FROM order_lines WHERE lower(category) LIKE '%board%'",
+  "sentence": "Boards keep a gross margin of {margin_pct} percent of their revenue, before advertising.",
+  "chart": "none",
+  "assumptions": [
+   "Boards are the category whose name contains board; whole period 2025 to 2026"
+  ],
+  "missing": ""
+ },
+ "q50": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "No visits were recorded on 11 March 2026 (tracking was blocked from 10 to 13 March 2026), so the share of visits adding to the cart cannot be computed for that day."
+ },
+ "q51": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "The data has no email open rates. It has no email sends or opens; the ad_spend table has clicks only."
+ },
+ "q52": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "No visits were recorded from 10 to 13 March 2026, the whole period asked about, so mobile visits for 11 and 12 March are not in the data."
+ },
+ "q53": {
+  "status": "not_in_data",
+  "sql": "",
+  "sentence": "",
+  "chart": "none",
+  "assumptions": [],
+  "missing": "The data has a shipping amount per order but no delivery dates or times, so delivery time cannot be calculated."
+ }
+}

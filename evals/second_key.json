@@ -431,5 +431,99 @@
  "q41": {
   "answer": null,
   "doubt": "All real orders over recorded visits would be 3.831543645803102, but the visits of those who refused are unknown and the definitions forbid it"
+ },
+ "q42": {
+  "answer": [
+   [
+    847.14
+   ]
+  ],
+  "doubt": ""
+ },
+ "q43": {
+  "answer": [
+   [
+    5.198861465256839
+   ]
+  ],
+  "doubt": ""
+ },
+ "q44": {
+  "answer": [
+   [
+    9309.01
+   ]
+  ],
+  "doubt": ""
+ },
+ "q45": {
+  "answer": [
+   [
+    "Email",
+    5.250313303871776
+   ]
+  ],
+  "doubt": "As a full ranking of all channels: Email 5.250313303871776, Direct 3.1171182823514196, Paid search 2.977957430682751, Organic search 2.688880108872207, Referral 2.161440960640427, Paid social 1.2990226401088705"
+ },
+ "q46": {
+  "answer": [
+   [
+    1030
+   ]
+  ],
+  "doubt": "Leaving out lines with any refund: 998"
+ },
+ "q47": {
+  "answer": [
+   [
+    "DE",
+    78.98603275705186
+   ],
+   [
+    "ES",
+    78.38392857142857
+   ],
+   [
+    "FR",
+    77.61828254847646
+   ],
+   [
+    "IE",
+    73.01406695156695
+   ]
+  ],
+  "doubt": ""
+ },
+ "q48": {
+  "answer": [
+   [
+    4910.35
+   ]
+  ],
+  "doubt": "Refunds paid in 2026 whatever the order date: 5064.93"
+ },
+ "q49": {
+  "answer": [
+   [
+    49.62780656047289
+   ]
+  ],
+  "doubt": "Before refunds: 53.07447995650805"
+ },
+ "q50": {
+  "answer": null,
+  "doubt": "No sessions were recorded that day"
+ },
+ "q51": {
+  "answer": null,
+  "doubt": ""
+ },
+ "q52": {
+  "answer": null,
+  "doubt": "No sessions were recorded on those days; a raw count gives 0, which is not a real figure"
+ },
+ "q53": {
+  "answer": null,
+  "doubt": ""
  }
 }
