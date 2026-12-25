@@ -4,7 +4,9 @@ Ask a shop's analytics in plain English and get an answer, a chart and the query
 
 Claude writes the query and a sentence with blanks. It never sees the result: code runs the query and fills in the figures. I built it with Claude Code to show that, in "chat with your data", what a number means matters more than which model you use.
 
-**[Try it](#try-it) · [Does it work?](#does-it-work) · [How it works](#how-it-works) · [Limits](#limits)**
+**[▶ Try it in your browser](https://levantelabs.github.io/ask-the-numbers/)**, with nothing to install.
+
+**[Run it yourself](#try-it) · [Does it work?](#does-it-work) · [How it works](#how-it-works) · [Limits](#limits)**
 
 ![The top three products of 2026. With test orders counted, a copper saucepan jumps to first place. Then an advertising campaign that was not worth it becomes worth it when refunds are ignored, the monthly revenue line drifts away from the agreed one, and a question about days without tracking gets the answer that the data cannot say](docs/img/switch.gif)
 
